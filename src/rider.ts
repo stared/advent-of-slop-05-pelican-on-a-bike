@@ -105,7 +105,7 @@ export const drawRider = (
   const front = { x: x + 9, y: y - 6 };
   const crank = { x, y: y - 7 };
   const seat = { x: x - 4, y: y - 17 + bob };
-  const bar = { x: x + 6, y: y - 16 + bob };
+  const bar = { x: x + 6, y: y - 17 + bob };
 
   wheel(ctx, rear.x, rear.y, 6, spin);
   wheel(ctx, front.x, front.y, 6, spin);
@@ -122,15 +122,15 @@ export const drawRider = (
   // ---------------------------------------------------------------------------------------- the legs
   for (const phase of [Math.PI, 0]) {
     const a = spin + phase;
-    const px = crank.x + Math.cos(a) * 4;
-    const py = crank.y + Math.sin(a) * 4;
+    const px = crank.x + Math.cos(a) * 3;
+    const py = crank.y + Math.sin(a) * 3;
     const near = phase === 0;
-    limb(ctx, x - 2, y - 18 + bob, px, py, near ? LEG : BEAK_DARK, 2, near);
+    limb(ctx, x - 3, y - 19 + bob, px, py, near ? LEG : BEAK_DARK, 2, near);
     rect(ctx, px - 1, py, 3, 1, near ? LEG : BEAK_DARK); // webbed foot on the pedal
   }
 
   // ---------------------------------------------------------------------------------------- the bird
-  const bodyY = y - 22 + bob;
+  const bodyY = y - 23 + bob;
 
   // Tail first, so the body overlaps its root: a wedge of black behind and below the body.
   limb(ctx, bx - 8, bodyY - 3, bx - 16, bodyY + 1, TIP, 4);
@@ -138,36 +138,45 @@ export const drawRider = (
   oval(ctx, bx - 3, bodyY + 2, 5, 3, SHADE);
   limb(ctx, bx - 6, bodyY + 2, bx - 13, bodyY + 4, TIP, 2, false); // black primaries trailing
 
-  // A wing pushed forward onto the handlebars: the one thing that says "riding", not "standing".
-  limb(ctx, bx + 1, bodyY - 2, bar.x + 1, bar.y - 4, FEATHER, 3);
-  limb(ctx, bx - 3, bodyY, bx + 1, bodyY - 3, SHADE, 2, false);
+  // A wing folded over the back and pushed forward onto the handlebars: the one thing that says "riding",
+  // not "standing". Grey rather than white, or it disappears into the body.
+  limb(ctx, bx - 4, bodyY - 1, bar.x, bar.y - 4, SHADE, 3, false);
+  limb(ctx, bx - 4, bodyY - 1, bx + 2, bodyY - 3, FEATHER, 2, false);
+  rect(ctx, bar.x - 1, bar.y - 5, 3, 2, TIP); // the black wrist at the grip
 
   // Neck, head, bill. The head sits high and forward, the bill runs on almost level with the ground.
   const headX = bx + 9;
-  const headY = bodyY - 11;
+  const headY = bodyY - 12;
   neck(ctx, bx + 2, bodyY - 4, headX - 2, headY + 2, FEATHER);
 
-  // The pouch hangs under the bill and swings a little with the pedalling.
-  const swing = Math.round(Math.sin(spin * 2) * 0.8);
+  // The bill: long, straight, tapering, with the little hook at the end that no other bird has. Drawn first,
+  // because the pouch has to hang off its underside with no gap.
+  const billY: number[] = [];
+  const billT: number[] = [];
   for (let i = 0; i < 14; i++) {
     const t = i / 13;
-    const depth = Math.max(0, Math.round(7 - Math.abs(t - 0.35) * 11)); // deepest a third of the way along
+    const thick = Math.max(1, Math.round(3 - t * 2.2));
+    const top = headY - 2 + Math.round(t * 2);
+    billY.push(top);
+    billT.push(thick);
+    rect(ctx, headX + 3 + i, top, 1, thick, i > 11 ? BEAK_DARK : BEAK);
+  }
+  rect(ctx, headX + 16, headY - 1, 2, 2, BEAK_DARK); // the hook
+
+  // The pouch: a sag hanging from the whole length of the lower bill, deepest past the middle, swinging a
+  // little with the pedalling. It has to touch the bill or it reads as a separate object.
+  const SAG = [1, 3, 4, 4, 4, 3, 3, 2, 1, 1, 0, 0, 0, 0];
+  const swing = Math.round(Math.sin(spin * 2) * 0.8);
+  for (let i = 0; i < 14; i++) {
+    const depth = SAG[i] ?? 0;
     if (depth <= 0) continue;
-    const top = headY + 3 + Math.round(t * 2) + swing;
-    rect(ctx, headX + 4 + i, top, 1, depth + 1, POUCH_DARK);
-    rect(ctx, headX + 4 + i, top, 1, depth, POUCH);
+    const top = (billY[i] ?? 0) + (billT[i] ?? 1) + swing;
+    rect(ctx, headX + 3 + i, top, 1, depth, POUCH_DARK);
+    rect(ctx, headX + 3 + i, top, 1, Math.max(1, depth - 1), POUCH);
   }
 
   ovalled(ctx, headX, headY, 4, 4, FEATHER);
   rect(ctx, headX - 5, headY - 3, 3, 1, SHADE); // a ruffled crest at the back of the head
-
-  // The bill: long, straight, tapering, with the little hook at the end that no other bird has.
-  for (let i = 0; i < 15; i++) {
-    const t = i / 14;
-    const thick = Math.max(1, Math.round(3 - t * 2.2));
-    rect(ctx, headX + 3 + i, headY - 2 + Math.round(t * 2), 1, thick, i > 12 ? BEAK_DARK : BEAK);
-  }
-  rect(ctx, headX + 17, headY - 1, 2, 2, BEAK_DARK); // the hook
   rect(ctx, headX + 2, headY - 1, 1, 1, EYE);
 
   if (hop > 0.5) {
