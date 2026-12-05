@@ -194,6 +194,16 @@ if (params.get('play') !== null) {
   const wanted = Number(params.get('kmh') ?? KMH_AT_ONE);
   ride.kmh = Math.min(SPEED_MAX, Math.max(SPEED_MIN, wanted));
   start();
+  // Which of the three lanes to start in. Nothing on the page uses it; it is here so the three lanes can be
+  // photographed side by side and checked that they read as three places rather than as one.
+  const lane = Number(params.get('lane') ?? 1);
+  if (lane >= 0 && lane < LANES.length) {
+    ride.lane = lane;
+    ride.to = lane;
+    ride.from_ = lane;
+    ride.tween = 1;
+    ride.y = LANES[lane] ?? 103;
+  }
 }
 
 const warm = Number(params.get('t') ?? 0);
