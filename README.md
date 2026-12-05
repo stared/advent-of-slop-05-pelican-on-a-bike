@@ -1,8 +1,9 @@
 # Pelican on a bike
 
 A pixel pelican rides a bicycle north along the western bank of the Vistula in Warsaw, past Centrum Nauki
-Kopernik, with the river on its right and the far bank across the water. Arrows change lane and speed; the
-odometer counts kilometres. Three hearts, and a bump costs one.
+Kopernik, with the river on its right and the far bank across the water. Up and down change lane, left and
+right change speed, and any arrow picks the starting point on the menu; the odometer counts kilometres. Three
+hearts, and a bump costs one. A hundred coins buy a fourth.
 
 The picture is 240 by 135 pixels, drawn one pixel at a time on a canvas and blown up by a whole number, so
 every letter on the screen — the odometer, the hearts, the speed meter, the menu — is a bitmap glyph and not
@@ -43,7 +44,7 @@ order; they are not at their true distances.
 
 Made on 5 December 2026 by [Qwen4-35B-A3B](https://opencode.ai) running as an agent in
 [OpenCode](https://opencode.ai), driving a headless Chrome to photograph its own work as it went. Roughly
-**180k tokens** in and out across the session, most of it screenshots read back and argued with.
+**215k tokens** in and out across the session, most of it screenshots read back and argued with.
 
 The long version, for anyone who wants to know how a bird gets drawn:
 
@@ -55,6 +56,11 @@ The long version, for anyone who wants to know how a bird gets drawn:
 - **The path is a ground plane, not a band of colour.** The one thing that says so is perspective: every paving
   joint converges on a vanishing point above the top of the picture, and the grit and the stains are pushed
   through the same fan so they slide with the slabs instead of floating over them.
+- **Things on the path go through the same fan.** A cone drawn at its own x slides across the slabs, because
+  the slabs nearer the camera scroll faster than the ones farther away; so every obstacle is pushed through the
+  fan the paving is drawn through, and the collision test runs backwards through it to find where the rider
+  actually meets it. Each one also has a size of its own, most of them small and a few nearly twice that, and
+  the only thing on the promenade that moves by itself is the pigeon, which hops.
 - **The bank was a frieze and is now planting.** Five identical trees on a fixed grid read as a pattern printed
   on a wall. Each tree is laid down once at its own depth now, and the depth decides its size and its haze.
 - **No lane markings.** Three lanes are implied by where things stand and by how big they are; nothing is

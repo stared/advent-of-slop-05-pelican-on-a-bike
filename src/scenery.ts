@@ -156,12 +156,18 @@ const VP_Y = 0;
 // How much bigger a thing is the nearer the lane it stands in. The same vanishing point as the paving.
 export const depth = (y: number) => (y - VP_Y) / ((LANES[1] ?? 103) - VP_Y);
 
+// Where a point that crosses the top of the path at `top` appears on the row `y`. This is the fan the paving is
+// drawn through, and it is the only way to stand on the path: a thing pushed through the same fan travels with
+// the slabs, where one drawn at its own x slides over the paving as the world goes by.
+export const fan = (top: number, y: number) => VP_X + ((top - VP_X) * (y - VP_Y)) / (PATH_TOP + 2 - VP_Y);
+
+// The fan backwards: where on the top of the path something has to be, to be drawn on the screen at x on the
+// row y. Used to say when a thing on the path has reached the rider.
+export const unfan = (x: number, y: number) => VP_X + ((x - VP_X) * (PATH_TOP + 2 - VP_Y)) / (y - VP_Y);
+
 // One paving joint, from the top of the path down to the water, leaning away from the centre as it comes near.
 const joint = (ctx: CanvasRenderingContext2D, xAtTop: number, top: number, bottom: number, ink: string) => {
-  const span = top - VP_Y;
-  for (let y = top; y < bottom; y++) {
-    rect(ctx, Math.round(VP_X + ((xAtTop - VP_X) * (y - VP_Y)) / span), y, 1, 1, ink);
-  }
+  for (let y = top; y < bottom; y++) rect(ctx, Math.round(fan(xAtTop, y)), y, 1, 1, ink);
 };
 
 export const drawPath = (ctx: CanvasRenderingContext2D, scroll: number) => {
@@ -192,7 +198,7 @@ export const drawPath = (ctx: CanvasRenderingContext2D, scroll: number) => {
       if ((which + row) % 3 !== 0) continue;
       const y = PATH_TOP + 6 + row * 8;
       const reach = (slab * (y - VP_Y)) / span; // how far apart two joints are at this depth
-      const at = Math.round(VP_X + ((x - VP_X) * (y - VP_Y)) / span);
+      const at = Math.round(fan(x, y));
       rect(ctx, at, y, Math.round(reach), 1, STONE_DARK);
       rect(ctx, at, y + 1, Math.round(reach), 1, STONE_LIGHT);
     }
@@ -214,7 +220,7 @@ export const drawPath = (ctx: CanvasRenderingContext2D, scroll: number) => {
   for (const dot of speck) {
     const topSpan = PATH_TOP + 2 - VP_Y;
     const topX = ((((dot.world - scroll) % 480) + 480) % 480) - 240; // where it crosses the top of the path
-    const x = Math.round(VP_X + ((topX - VP_X) * (dot.y - VP_Y)) / topSpan);
+    const x = Math.round(fan(topX, dot.y));
     if (x < -8 || x > W + 8) continue;
     const reach = (slab * (dot.y - VP_Y)) / topSpan; // how far apart two joints are at this depth
     const wide = Math.max(1, Math.round((dot.long ? 5 : 2) * (reach / slab)));

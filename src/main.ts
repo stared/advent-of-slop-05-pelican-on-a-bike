@@ -4,11 +4,11 @@
 
 import { H, W } from './pixels';
 import { drawTextShadowed } from './font';
-import { DAMP_TOP, LANES, PATH_TOP, drawBank, drawPath, drawReeds, drawSky, drawWater } from './scenery';
+import { DAMP_TOP, LANES, PATH_TOP, drawBank, drawPath, drawReeds, drawSky, drawWater, unfan } from './scenery';
 import { drawHorizon, drawLandmarks, drawMiddle, drawView } from './city';
 import { drawRider } from './rider';
 import { KIND_WORD, SPEED, STAGES, Track, drawThing } from './world';
-import { SPEED_MAX, SPEED_MIN, drawCoins, drawEnd, drawHearts, drawHud, drawMenu, drawSignpost, drawSpeed, menuDotAt, menuGoAt, spotAt } from './ui';
+import { SPEED_MAX, SPEED_MIN, drawCoins, drawEnd, drawHearts, drawHud, drawKeys, drawMenu, drawSignpost, drawSpeed, menuDotAt, menuGoAt, spotAt } from './ui';
 import type { Spot } from './ui';
 
 const RIDER_X = 84;
@@ -130,6 +130,12 @@ const lever = (step: number) => {
 
 const ease = (t: number) => t * t * (3 - 2 * t);
 
+// Which place is chosen on the menu. Every arrow does it, in whichever direction it points: a row of dots is a
+// line, and a line is walked both ways.
+const choose = (by: number) => {
+  ride.chosen = (ride.chosen + by + STAGES.length) % STAGES.length;
+};
+
 // One step of the world. Split out so a screenshot can fast-forward: ?play&t=18 draws the ride as it was at
 // eighteen seconds, which is how the checks and the preview picture are made.
 const advance = (dt: number) => {
@@ -144,7 +150,10 @@ const advance = (dt: number) => {
   // and the card at the end says which one took the last.
   for (const thing of track.things) {
     if (thing.bumped || thing.lane !== ride.lane) continue;
-    if (Math.abs(thing.x - ride.distance - RIDER_X) > 7) continue;
+    // The thing is drawn through the fan, so it meets the rider where the fan puts it, not where its own x is;
+    // and a big bin takes up more of the path than a small cone does, so the window grows with it.
+    const where = unfan(RIDER_X, LANES[thing.lane] ?? 103);
+    if (Math.abs(thing.x - ride.distance - where) > 4 + 7 * thing.size) continue;
     thing.bumped = true;
     if (thing.kind === 'coin') {
       ride.coins += 1;
@@ -176,19 +185,21 @@ window.addEventListener('keydown', (event) => {
   const key = event.key;
   if (key === 'ArrowUp' || key === 'w' || key === 'W') {
     event.preventDefault();
-    if (ride.phase === 'menu') ride.chosen = (ride.chosen + STAGES.length - 1) % STAGES.length;
+    if (ride.phase === 'menu') choose(-1);
     else if (ride.phase === 'over') start();
     else steer(-1);
   } else if (key === 'ArrowDown' || key === 's' || key === 'S') {
     event.preventDefault();
-    if (ride.phase === 'menu') ride.chosen = (ride.chosen + 1) % STAGES.length;
+    if (ride.phase === 'menu') choose(1);
     else if (ride.phase === 'riding') steer(1);
   } else if (key === 'ArrowLeft' || key === 'a' || key === 'A') {
     event.preventDefault();
-    lever(-STEP_KMH);
+    if (ride.phase === 'menu') choose(-1);
+    else lever(-STEP_KMH);
   } else if (key === 'ArrowRight' || key === 'd' || key === 'D') {
     event.preventDefault();
-    lever(STEP_KMH);
+    if (ride.phase === 'menu') choose(1);
+    else lever(STEP_KMH);
   } else if (key === ' ' || key === 'Enter') {
     event.preventDefault();
     if (ride.phase !== 'riding') start();
@@ -274,8 +285,10 @@ const frame = (now: number) => {
   drawBank(ctx, ride.distance);
   drawPath(ctx, ride.distance);
 
-  for (const thing of track.things) drawThing(ctx, thing, thing.x - ride.distance);
+  for (const thing of track.things) drawThing(ctx, thing, thing.x - ride.distance, ride.time);
 
+  // The menu goes down before the bird, so the pelican rides in front of it rather than being cut in half by it.
+  if (ride.phase === 'menu') drawMenu(ctx, STAGES.map((stage) => stage.name), ride.chosen);
   drawRider(ctx, RIDER_X, ride.y, ride.spin, ride.hop, ride.lean);
   drawWater(ctx, now / 1000, ride.distance);
   drawReeds(ctx, ride.distance, now / 1000);
@@ -295,15 +308,14 @@ const frame = (now: number) => {
     drawCoins(ctx, ride.coins);
     drawSpeed(ctx, ride.kmh);
     if (passing !== null) drawSignpost(ctx, passing.name, passing.near);
-  } else if (ride.phase === 'menu') {
-    drawMenu(ctx, STAGES.map((stage) => stage.name), ride.chosen);
-  } else {
+  } else if (ride.phase === 'over') {
     endSpot = drawEnd(ctx, kmNow(), {
       cause: `THE LAST BUMP WAS ${ride.cause || 'A BUMP'}`,
       bumps: ride.bumps,
       coins: ride.collected,
     });
   }
+  drawKeys(ctx);
 
   requestAnimationFrame(frame);
 };

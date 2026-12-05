@@ -112,7 +112,8 @@ const panel = (ctx: CanvasRenderingContext2D, w: number, h: number) => {
 const MENU_W = 146;
 const MENU_H = 44;
 const MENU_DOT = 9; // centre to centre, along the line
-const menuTop = () => Math.round((H - MENU_H) / 2) - 16; // high enough to leave the bird in front of it
+const menuTop = () => Math.round((H - MENU_H) / 2) - 24; // high enough that the panel clears the bird's head, so
+// the bird rides in front of it and the words stay readable
 const menuDotsY = () => menuTop() + 25;
 const menuDotsLeft = (n: number) => Math.round((W - (n * MENU_DOT - (MENU_DOT - 5))) / 2);
 
@@ -148,8 +149,27 @@ export const drawMenu = (ctx: CanvasRenderingContext2D, places: readonly string[
     rect(ctx, cx - 2, at - 2, 5, 5, LIT);
   }
   drawTextCentred(ctx, 'ENTER TO RIDE', W / 2, y + MENU_H - 12, INK);
-  // The controls, said once here under the panel rather than in a slab over the water for the whole ride.
-  drawTextShadowed(ctx, '↑↓ LANE   ←→ SPEED', W / 2, y + MENU_H + 5, INK);
+};
+
+// The four arrows, in the corner, always there and never labelled: a chevron each, dim enough to leave the
+// picture alone. Whoever wants to know what they do finds out by pressing one.
+export const drawKeys = (ctx: CanvasRenderingContext2D) => {
+  const cx = W - 8;
+  const cy = H - 10;
+  const ink = 'rgba(238, 244, 248, 0.4)';
+  const dot = (x: number, y: number) => rect(ctx, x, y, 1, 1, ink);
+  dot(cx, cy - 3);
+  dot(cx - 1, cy - 2);
+  dot(cx + 1, cy - 2);
+  dot(cx, cy + 3);
+  dot(cx - 1, cy + 2);
+  dot(cx + 1, cy + 2);
+  dot(cx - 3, cy);
+  dot(cx - 2, cy - 1);
+  dot(cx - 2, cy + 1);
+  dot(cx + 3, cy);
+  dot(cx + 2, cy - 1);
+  dot(cx + 2, cy + 1);
 };
 
 // --------------------------------------------------------------------------------------------- the card
