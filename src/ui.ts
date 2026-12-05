@@ -1,22 +1,22 @@
-// The interface, drawn in the same pixels as everything else: the distance readout in the corner, and the two
-// panels — before the ride and after it — with their one button each. No DOM text anywhere in the game.
+// The interface, drawn in the same pixels as everything else: the distance and speed in the corners, the
+// menu before the ride, and the card after it. No DOM text anywhere in the game.
 
 import { H, W, rect } from './pixels';
 import { drawText, drawTextCentred, drawTextShadowed, textWidth } from './font';
 
-export type ButtonId = 'go' | 'again';
-
-export type Button = { id: ButtonId; x: number; y: number; w: number; h: number };
-
-const PANEL = 'rgba(10, 16, 24, 0.84)';
+const PANEL = 'rgba(10, 16, 24, 0.86)';
 const EDGE = '#8fb6c9';
 const EDGE_DARK = '#3d5a6b';
 const INK = '#eef4f8';
 const DIM = '#a6b6c4';
+const LIT = '#ffd479';
 const BUTTON = '#17394c';
 const BUTTON_EDGE = '#6f97ab';
 
-// --------------------------------------------------------------------------------------------- the corner
+export const SPEED_MIN = 2.5; // kilometres an hour, at the slow end of the lever
+export const SPEED_MAX = 9;
+
+// --------------------------------------------------------------------------------------------- the corners
 
 // How far along the promenade we are, in kilometres, and a thin bar for how much of it is left.
 export const drawHud = (ctx: CanvasRenderingContext2D, km: number, total: number) => {
@@ -28,9 +28,20 @@ export const drawHud = (ctx: CanvasRenderingContext2D, km: number, total: number
   if (filled > 0) rect(ctx, 6, 14, filled, 1, EDGE);
 };
 
-// The controls, once, in the corner, for as long as the ride is on.
+// The speed, as a row of pixels and a number. Left and right arrows move it.
+export const drawSpeed = (ctx: CanvasRenderingContext2D, kmh: number) => {
+  drawTextShadowed(ctx, `${kmh.toFixed(1)} KM/H`, 5, H - 20, INK);
+  const steps = 12;
+  const filled = Math.round(((Math.min(SPEED_MAX, Math.max(SPEED_MIN, kmh)) - SPEED_MIN) / (SPEED_MAX - SPEED_MIN)) * steps);
+  rect(ctx, 5, H - 11, steps * 4, 4, 'rgba(10, 16, 24, 0.65)');
+  for (let i = 0; i < steps; i++) {
+    if (i >= filled) continue;
+    rect(ctx, 6 + i * 4, H - 10, 3, 2, i < steps * 0.7 ? EDGE : LIT);
+  }
+};
+
 export const drawHint = (ctx: CanvasRenderingContext2D, text: string) => {
-  drawTextShadowed(ctx, text, 5, H - 10, DIM);
+  drawTextShadowed(ctx, text, W - textWidth(text) - 5, H - 11, DIM);
 };
 
 // --------------------------------------------------------------------------------------------- the panels
@@ -44,36 +55,52 @@ const framed = (ctx: CanvasRenderingContext2D, x: number, y: number, w: number, 
   rect(ctx, x + w - 1, y, 1, h, EDGE_DARK);
 };
 
-const button = (ctx: CanvasRenderingContext2D, id: ButtonId, label: string, cx: number, y: number): Button => {
-  const w = textWidth(label) + 18;
-  const h = 15;
-  const x = Math.round(cx - w / 2);
-  rect(ctx, x, y, w, h, BUTTON);
-  rect(ctx, x, y, w, 1, BUTTON_EDGE);
-  rect(ctx, x, y + h - 1, w, 1, EDGE_DARK);
-  rect(ctx, x, y, 1, h, BUTTON_EDGE);
-  rect(ctx, x + w - 1, y, 1, h, EDGE_DARK);
-  drawTextCentred(ctx, label, cx, y + 4, INK);
-  return { id, x, y, w, h };
-};
-
-// One panel: a title, a few lines of words, and the button that starts or restarts the ride.
-export const drawPanel = (
-  ctx: CanvasRenderingContext2D,
-  id: ButtonId,
-  title: string,
-  lines: readonly string[],
-  label: string,
-): Button => {
-  const w = 186;
-  const h = 30 + lines.length * 10 + 15 + 10;
+const panel = (ctx: CanvasRenderingContext2D, w: number, h: number) => {
   const x = Math.round((W - w) / 2);
   const y = Math.round((H - h) / 2);
   framed(ctx, x, y, w, h);
-  drawTextCentred(ctx, title, W / 2, y + 8, INK);
-  lines.forEach((line, i) => drawTextCentred(ctx, line, W / 2, y + 21 + i * 10, DIM));
-  return button(ctx, id, label, W / 2, y + h - 15 - 8);
+  return { x, y };
 };
 
-export const buttonAt = (b: Button | null, x: number, y: number) =>
-  b !== null && x >= b.x && x < b.x + b.w && y >= b.y && y < b.y + b.h;
+// --------------------------------------------------------------------------------------------- the menu
+
+// Where to start. Up and down choose, and the chosen one gets an arrow and a colour.
+export const drawMenu = (ctx: CanvasRenderingContext2D, places: readonly string[], chosen: number) => {
+  const { x, y } = panel(ctx, 168, 96);
+  drawTextCentred(ctx, 'PELICAN ON A BIKE', W / 2, y + 9, INK);
+  drawTextCentred(ctx, 'WEST BANK OF THE VISTULA', W / 2, y + 20, DIM);
+  places.forEach((place, i) => {
+    const at = y + 36 + i * 11;
+    const on = i === chosen;
+    drawText(ctx, on ? '>' : ' ', x + 22, at, on ? LIT : DIM);
+    drawText(ctx, place, x + 32, at, on ? LIT : DIM);
+  });
+  drawTextCentred(ctx, 'ENTER TO RIDE', W / 2, y + 36 + places.length * 11 + 6, INK);
+};
+
+// --------------------------------------------------------------------------------------------- the card
+
+const button = (ctx: CanvasRenderingContext2D, x: number, y: number, label: string): { x: number; y: number; w: number; h: number } => {
+  const w = textWidth(label) + 20;
+  const h = 15;
+  const left = Math.round(x - w / 2);
+  rect(ctx, left, y, w, h, BUTTON);
+  rect(ctx, left, y, w, 1, BUTTON_EDGE);
+  rect(ctx, left, y + h - 1, w, 1, EDGE_DARK);
+  rect(ctx, left, y, 1, h, BUTTON_EDGE);
+  rect(ctx, left + w - 1, y, 1, h, EDGE_DARK);
+  drawTextCentred(ctx, label, x, y + 4, INK);
+  return { x: left, y, w, h };
+};
+
+export const drawEnd = (ctx: CanvasRenderingContext2D, km: number) => {
+  const { y } = panel(ctx, 176, 66);
+  drawTextCentred(ctx, 'END OF THE PROMENADE', W / 2, y + 10, INK);
+  drawTextCentred(ctx, `YOU RODE ${km.toFixed(2)} KM`, W / 2, y + 26, LIT);
+  return button(ctx, W / 2, y + 42, 'RIDE AGAIN');
+};
+
+export type Spot = { x: number; y: number; w: number; h: number };
+
+export const spotAt = (spot: Spot | null, x: number, y: number) =>
+  spot !== null && x >= spot.x && x < spot.x + spot.w && y >= spot.y && y < spot.y + spot.h;

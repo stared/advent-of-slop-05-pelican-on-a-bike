@@ -17,16 +17,18 @@ export type Thing = {
 };
 
 export type Stage = {
-  name: string;
-  from: number; // where it starts, in world pixels
+  name: string; // what the start menu calls it
+  from: number; // where it starts, in world pixels along the promenade
   things: Kind[];
 };
 
-// Right now there is one stage: the left-bank promenade below the Science and Art Centre. The rest of the
-// ride — the canal, the bulwars, Młociny, the ferry — is what comes next.
+// The start menu, and the shape of the ride later on. Each is a real place on the left bank: the science
+// centre, the little square named for the cyclist Cubra, the bulwar named for Patton, and the bridge north.
 export const STAGES: Stage[] = [
-  { name: 'bulwary Śierskiego, below Kopernik', from: 0, things: ['cone', 'puddle', 'pigeon', 'hole'] },
-  { name: 'the whole rest of the Vistula', from: 100000, things: ['cone', 'puddle', 'pigeon', 'bin', 'hole', 'scooter'] },
+  { name: 'KOPERNIK', from: 0, things: ['cone', 'puddle', 'pigeon', 'hole'] },
+  { name: 'CUBRA SQUARE', from: 540, things: ['cone', 'puddle', 'pigeon', 'hole'] },
+  { name: 'PATTON BULWAR', from: 1120, things: ['cone', 'puddle', 'pigeon', 'bin', 'hole'] },
+  { name: 'SLASKO BRIDGE', from: 1740, things: ['cone', 'puddle', 'pigeon', 'bin', 'hole', 'scooter'] },
 ];
 
 const SHADOW = 'rgba(20, 30, 40, 0.22)';
@@ -116,10 +118,10 @@ export class Track {
     this.reset();
   }
 
-  // The same promenade every time, for as many rides as anyone wants.
-  reset() {
-    this.roll = seeded(this.seed);
-    this.next = 260;
+  // The same promenade every time, for as many rides as anyone wants — but a different one from each start.
+  reset(from = 0) {
+    this.roll = seeded(this.seed + from);
+    this.next = from + 240;
     this.things.length = 0;
   }
 

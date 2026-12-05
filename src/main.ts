@@ -1,16 +1,20 @@
-// The ride: a canvas of 240 by 135 pixels blown up to fill the window, and one thing to do — choose a lane.
-// Everything the player reads is drawn in the same pixels as the world, by src/ui.ts and src/font.ts.
+// The ride: a canvas of 240 by 135 pixels blown up to fill the window. One thing to do is choose a lane, and
+// another is choose how fast to go. Everything the player reads is drawn in the same pixels as the world, by
+// src/ui.ts and src/font.ts.
 
 import { H, W } from './pixels';
-import { LANES, drawBank, drawPath, drawReeds, drawSky, drawSkyline, drawWater } from './scenery';
+import { DAMP_TOP, LANES, PATH_TOP, drawBank, drawPath, drawReeds, drawSky, drawWater } from './scenery';
+import { drawHorizon, drawMiddle, drawView } from './city';
 import { drawRider } from './rider';
-import { RUN_SECONDS, SPEED, Track, drawThing } from './world';
-import { buttonAt, drawHud, drawHint, drawPanel } from './ui';
-import type { Button } from './ui';
+import { RUN_SECONDS, SPEED, STAGES, Track, drawThing } from './world';
+import { SPEED_MAX, SPEED_MIN, drawEnd, drawHint, drawHud, drawMenu, drawSpeed, spotAt } from './ui';
+import type { Spot } from './ui';
 
 const RIDER_X = 84;
-const TOTAL_KM = 2.5; // the real stretch of the left bank this ride covers, Śląsko-Dąbrowski to Poniatowski
+const TOTAL_KM = 2.5; // the real stretch of the left bank this ride stands for
+const KMH_AT_ONE = 5; // what the lever reads at its middle: a pelican's amble along a bulwar
 const LANE_TIME = 0.34; // seconds to slide from one lane to the next: a glide, not a jolt
+const STEP_KMH = 0.5;
 
 const app = document.querySelector<HTMLElement>('#app');
 if (app === null) throw new Error('Missing #app in index.html');
@@ -39,82 +43,95 @@ const fit = () => {
 fit();
 window.addEventListener('resize', fit);
 
+const params = new URLSearchParams(location.search);
+const clampStage = (n: number) => Math.min(STAGES.length - 1, Math.max(0, Math.round(n)));
 const track = new Track();
 
-type Phase = 'welcome' | 'riding' | 'over';
+type Phase = 'menu' | 'riding' | 'over';
 
 const ride = {
-  phase: 'welcome' as Phase,
+  phase: 'menu' as Phase,
   time: 0,
   distance: 0,
+  from: 0,
+  chosen: clampStage(Number(params.get('stage') ?? 0)),
+  kmh: KMH_AT_ONE,
   spin: 0,
   lane: 1,
-  from: 1,
+  from_: 1,
   to: 1,
   tween: 1, // 1 means "standing still in a lane"
-  y: LANES[1] ?? 106,
+  y: LANES[1] ?? 103,
   hop: 0,
   lean: 0,
 };
 
-const kmNow = () => (TOTAL_KM * ride.time) / RUN_SECONDS;
+const kmNow = () => (TOTAL_KM * (ride.distance - ride.from)) / (SPEED * RUN_SECONDS);
+const pace = () => ride.kmh / KMH_AT_ONE;
 
 const start = () => {
-  ride.phase = 'riding';
-};
-
-const reset = () => {
+  ride.from = STAGES[clampStage(ride.chosen)]?.from ?? 0;
+  ride.distance = ride.from;
   ride.time = 0;
-  ride.distance = 0;
   ride.lane = 1;
-  ride.from = 1;
+  ride.from_ = 1;
   ride.to = 1;
   ride.tween = 1;
-  ride.y = LANES[1] ?? 106;
+  ride.y = LANES[1] ?? 103;
   ride.hop = 0;
   ride.lean = 0;
-  track.things.length = 0;
-  track.reset();
-  start();
+  track.reset(ride.from);
+  ride.phase = 'riding';
 };
 
 const steer = (step: number) => {
   if (ride.phase !== 'riding') return;
   const next = Math.min(LANES.length - 1, Math.max(0, ride.lane + step));
   if (next === ride.lane) return;
-  ride.from = ride.lane;
+  ride.from_ = ride.lane;
   ride.to = next;
   ride.lane = next;
   ride.tween = 0;
 };
 
+const lever = (step: number) => {
+  if (ride.phase !== 'riding') return;
+  ride.kmh = Math.min(SPEED_MAX, Math.max(SPEED_MIN, Math.round((ride.kmh + step) / STEP_KMH) * STEP_KMH));
+};
+
 const ease = (t: number) => t * t * (3 - 2 * t);
 
-const panelButton = (): Button | null => {
-  if (ride.phase === 'welcome') {
-    return drawPanel(ctx, 'go', 'PELICAN ON A BIKE',
-      ['THREE LANES UNDER KOPERNIK.', 'THE RIVER IS ON THE LEFT.', 'UP AND DOWN TO CHANGE ONE.'], 'ROLL OUT');
-  }
-  if (ride.phase === 'over') {
-    return drawPanel(ctx, 'again', 'END OF THE PROMENADE',
-      [`YOU RODE ${kmNow().toFixed(2)} KM ALONG THE`, 'WESTERN BANK. THE REST OF', 'THE RIVER IS STILL TO COME.'], 'RIDE AGAIN');
-  }
-  return null;
+// One step of the world. Split out so a screenshot can fast-forward: ?play&t=18 draws the ride as it was at
+// eighteen seconds, which is how the checks and the preview picture are made.
+const advance = (dt: number) => {
+  if (ride.phase !== 'riding') return;
+  ride.time += dt;
+  ride.distance += SPEED * pace() * dt;
+  ride.spin += dt * 4.2 * pace();
+  track.update(ride.distance + W + 40);
+  if (ride.time >= RUN_SECONDS) ride.phase = 'over';
 };
 
 window.addEventListener('keydown', (event) => {
-  if (event.key === 'ArrowUp' || event.key === 'w' || event.key === 'W') {
+  const key = event.key;
+  if (key === 'ArrowUp' || key === 'w' || key === 'W') {
     event.preventDefault();
-    if (ride.phase === 'welcome') start();
-    else if (ride.phase === 'over') reset();
+    if (ride.phase === 'menu') ride.chosen = (ride.chosen + STAGES.length - 1) % STAGES.length;
+    else if (ride.phase === 'over') start();
     else steer(-1);
-  } else if (event.key === 'ArrowDown' || event.key === 's' || event.key === 'S') {
+  } else if (key === 'ArrowDown' || key === 's' || key === 'S') {
     event.preventDefault();
-    if (ride.phase === 'riding') steer(1);
-  } else if (event.key === ' ' || event.key === 'Enter') {
+    if (ride.phase === 'menu') ride.chosen = (ride.chosen + 1) % STAGES.length;
+    else if (ride.phase === 'riding') steer(1);
+  } else if (key === 'ArrowLeft' || key === 'a' || key === 'A') {
     event.preventDefault();
-    if (ride.phase === 'welcome') start();
-    else if (ride.phase === 'over') reset();
+    lever(-STEP_KMH);
+  } else if (key === 'ArrowRight' || key === 'd' || key === 'D') {
+    event.preventDefault();
+    lever(STEP_KMH);
+  } else if (key === ' ' || key === 'Enter') {
+    event.preventDefault();
+    if (ride.phase !== 'riding') start();
   }
 });
 
@@ -125,17 +142,24 @@ const at = (event: PointerEvent) => {
 };
 
 let held = false;
+let endSpot: Spot | null = null;
 canvas.addEventListener('pointerdown', (event) => {
   const spot = at(event);
-  const button = panelButton();
-  if (button !== null && buttonAt(button, spot.x, spot.y)) {
-    if (button.id === 'go') start();
-    else reset();
+  if (ride.phase === 'menu') {
+    const row = Math.floor((spot.y - 56) / 11);
+    if (spot.y >= 56 && row >= 0 && row < STAGES.length) {
+      ride.chosen = row;
+      start();
+    }
     return;
   }
-  if (ride.phase !== 'riding') return;
+  if (ride.phase === 'over') {
+    if (spotAt(endSpot, spot.x, spot.y)) start();
+    return;
+  }
   held = true;
-  steer(spot.y < H / 2 ? -1 : 1);
+  if (spot.y < (PATH_TOP + DAMP_TOP) / 2) steer(-1);
+  else steer(1);
 });
 canvas.addEventListener('pointerup', () => {
   held = false;
@@ -143,23 +167,15 @@ canvas.addEventListener('pointerup', () => {
 canvas.addEventListener('pointermove', (event) => {
   if (!held) return;
   const spot = at(event);
-  steer(spot.y < H / 2 ? -1 : 1);
+  if (spot.y < (PATH_TOP + DAMP_TOP) / 2) steer(-1);
+  else steer(1);
 });
 
-const params = new URLSearchParams(location.search);
-if (params.get('play') === null) ride.phase = 'welcome';
-else ride.phase = 'riding';
-
-// One step of the world. Split out so a screenshot can fast-forward: ?play&t=18 draws the ride as it was
-// at eighteen seconds, which is how the preview picture and the checks below are made.
-const advance = (dt: number) => {
-  if (ride.phase !== 'riding') return;
-  ride.time += dt;
-  ride.distance += SPEED * dt;
-  ride.spin += dt * 4.2;
-  track.update(ride.distance + W + 40);
-  if (ride.time >= RUN_SECONDS) ride.phase = 'over';
-};
+if (params.get('play') !== null) {
+  const wanted = Number(params.get('kmh') ?? KMH_AT_ONE);
+  ride.kmh = Math.min(SPEED_MAX, Math.max(SPEED_MIN, wanted));
+  start();
+}
 
 const warm = Number(params.get('t') ?? 0);
 for (let i = 0; i < Math.round(warm * 60); i++) advance(1 / 60);
@@ -172,19 +188,20 @@ const frame = (now: number) => {
 
   if (ride.tween < 1) {
     ride.tween = Math.min(1, ride.tween + dt / LANE_TIME);
-    const from = LANES[ride.from] ?? 106;
-    const to = LANES[ride.to] ?? 106;
+    const from = LANES[ride.from_] ?? 103;
+    const to = LANES[ride.to] ?? 103;
     ride.y = from + (to - from) * ease(ride.tween);
-    ride.lean = Math.sin(ride.tween * Math.PI) * (ride.to > ride.from ? 1 : -1);
+    ride.lean = Math.sin(ride.tween * Math.PI) * (ride.to > ride.from_ ? 1 : -1);
   } else {
-    ride.y = LANES[ride.lane] ?? 106;
+    ride.y = LANES[ride.lane] ?? 103;
     ride.lean += (0 - ride.lean) * Math.min(1, dt * 8);
   }
   ride.hop = Math.max(0, ride.hop - dt * 14);
 
   drawSky(ctx, now / 1000, ride.distance);
-  drawSkyline(ctx, ride.distance);
-  drawWater(ctx, now / 1000, ride.distance);
+  drawHorizon(ctx, ride.distance);
+  drawMiddle(ctx, ride.distance);
+  drawView(ctx, ride.distance);
   drawBank(ctx, ride.distance);
   drawPath(ctx, ride.distance);
 
@@ -197,13 +214,17 @@ const frame = (now: number) => {
   }
 
   drawRider(ctx, RIDER_X, ride.y, ride.spin, ride.hop, ride.lean);
+  drawWater(ctx, now / 1000, ride.distance);
   drawReeds(ctx, ride.distance, now / 1000);
 
   if (ride.phase === 'riding') {
     drawHud(ctx, kmNow(), TOTAL_KM);
-    drawHint(ctx, '↑↓ CHANGE LANE');
+    drawSpeed(ctx, ride.kmh);
+    drawHint(ctx, '↑↓ LANE  ←→ SPEED');
+  } else if (ride.phase === 'menu') {
+    drawMenu(ctx, STAGES.map((stage) => stage.name), ride.chosen);
   } else {
-    panelButton();
+    endSpot = drawEnd(ctx, kmNow());
   }
 
   requestAnimationFrame(frame);
