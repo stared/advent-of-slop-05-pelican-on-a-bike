@@ -151,25 +151,24 @@ export const drawMenu = (ctx: CanvasRenderingContext2D, places: readonly string[
   drawTextCentred(ctx, 'ENTER TO RIDE', W / 2, y + MENU_H - 12, INK);
 };
 
-// The four arrows, in the corner, always there and never labelled: a chevron each, dim enough to leave the
-// picture alone. Whoever wants to know what they do finds out by pressing one.
+// The four arrows, in a row in the corner, always there and never labelled: a filled head and a shaft each, so
+// they read as arrows and not as crosses. Two for the lanes, then two for the lever. Whoever wants to know what
+// they do finds out by pressing one.
+const ARROW_UP = ['..#..', '.###.', '..#..', '..#..', '..#..'];
+const ARROW_DOWN = ['..#..', '..#..', '..#..', '.###.', '..#..'];
+const ARROW_LEFT = ['.....', '.#...', '#####', '.#...', '.....'];
+const ARROW_RIGHT = ['.....', '...#.', '#####', '...#.', '.....'];
+const ARROW_INK: Record<string, string> = { '#': '#d8e2ea' };
+const ARROW_STEP = 7;
+const ARROW_W = 5;
+
 export const drawKeys = (ctx: CanvasRenderingContext2D) => {
-  const cx = W - 8;
-  const cy = H - 10;
-  const ink = 'rgba(238, 244, 248, 0.4)';
-  const dot = (x: number, y: number) => rect(ctx, x, y, 1, 1, ink);
-  dot(cx, cy - 3);
-  dot(cx - 1, cy - 2);
-  dot(cx + 1, cy - 2);
-  dot(cx, cy + 3);
-  dot(cx - 1, cy + 2);
-  dot(cx + 1, cy + 2);
-  dot(cx - 3, cy);
-  dot(cx - 2, cy - 1);
-  dot(cx - 2, cy + 1);
-  dot(cx + 3, cy);
-  dot(cx + 2, cy - 1);
-  dot(cx + 2, cy + 1);
+  const arrows = [ARROW_UP, ARROW_DOWN, ARROW_LEFT, ARROW_RIGHT];
+  const left = W - 5 - ((arrows.length - 1) * ARROW_STEP + ARROW_W);
+  const top = H - 8;
+  // a plate, because the corner over the water is full of reeds and an arrow lost among them reads as nothing
+  rect(ctx, left - 3, top - 2, (arrows.length - 1) * ARROW_STEP + ARROW_W + 6, 9, '#0b1017');
+  arrows.forEach((arrow, i) => sprite(ctx, arrow, ARROW_INK, left + i * ARROW_STEP, top));
 };
 
 // --------------------------------------------------------------------------------------------- the card
