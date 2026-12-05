@@ -1,0 +1,1584 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.4 2390de5a",
+  "osm3s": {
+    "timestamp_osm_base": "2026-12-05T12:15:05Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+
+{
+  "type": "way",
+  "id": 4937006,
+  "center": {
+    "lat": 52.2418569,
+    "lon": 21.0340944
+  },
+  "tags": {
+    "agricultural": "no",
+    "bridge": "yes",
+    "bridge:structure": "suspension",
+    "cycleway:left": "no",
+    "cycleway:right": "separate",
+    "highway": "tertiary",
+    "lanes": "2",
+    "layer": "1",
+    "lit": "yes",
+    "maxgcwrating": "10",
+    "maxspeed": "50",
+    "maxweight:signed": "no",
+    "name": "Most Świętokrzyski",
+    "name:pl": "Most Świętokrzyski",
+    "old_ref": "719",
+    "oneway": "yes",
+    "parking:both": "no",
+    "shoulder": "no",
+    "sidewalk:left": "no",
+    "sidewalk:right": "separate",
+    "smoothness": "excellent",
+    "surface": "asphalt",
+    "wikidata": "Q387805",
+    "wikipedia": "pl:Most Świętokrzyski"
+  }
+},
+{
+  "type": "way",
+  "id": 4937010,
+  "center": {
+    "lat": 52.2430786,
+    "lon": 21.0371333
+  },
+  "tags": {
+    "bridge": "yes",
+    "bridge:structure": "suspension",
+    "cycleway:left": "no",
+    "cycleway:right": "separate",
+    "highway": "tertiary",
+    "lanes": "2",
+    "layer": "1",
+    "lit": "yes",
+    "maxspeed": "50",
+    "maxweight:signed": "no",
+    "name": "Most Świętokrzyski",
+    "name:pl": "Most Świętokrzyski",
+    "old_ref": "719",
+    "oneway": "yes",
+    "shoulder": "no",
+    "sidewalk:left": "no",
+    "sidewalk:right": "separate",
+    "surface": "asphalt",
+    "turn:lanes": "left|left",
+    "wikidata": "Q387805",
+    "wikipedia": "pl:Most Świętokrzyski"
+  }
+},
+{
+  "type": "way",
+  "id": 4941149,
+  "center": {
+    "lat": 52.2340717,
+    "lon": 21.0315899
+  },
+  "tags": {
+    "bridge": "yes",
+    "bridge:structure": "arch",
+    "cycleway:right": "no",
+    "highway": "secondary",
+    "lanes": "2",
+    "lanes:psv": "1",
+    "layer": "2",
+    "lit": "yes",
+    "maxspeed": "50",
+    "maxweight:signed": "no",
+    "name": "Aleje Jerozolimskie",
+    "old_ref": "631",
+    "oneway": "yes",
+    "parking:both": "no",
+    "shoulder": "no",
+    "sidewalk:left": "no",
+    "sidewalk:right": "separate",
+    "smoothness": "excellent",
+    "surface": "asphalt",
+    "wikidata": "Q2118294",
+    "wikipedia": "pl:Aleje Jerozolimskie w Warszawie"
+  }
+},
+{
+  "type": "way",
+  "id": 4941150,
+  "center": {
+    "lat": 52.2339316,
+    "lon": 21.0316671
+  },
+  "tags": {
+    "bridge": "yes",
+    "bridge:structure": "arch",
+    "cycleway:right": "no",
+    "highway": "secondary",
+    "lanes": "2",
+    "layer": "2",
+    "lit": "yes",
+    "maxspeed": "50",
+    "maxweight:signed": "no",
+    "name": "Aleje Jerozolimskie",
+    "old_ref": "631",
+    "oneway": "yes",
+    "parking:both": "no",
+    "shoulder": "no",
+    "sidewalk:left": "no",
+    "sidewalk:right": "separate",
+    "smoothness": "excellent",
+    "surface": "asphalt",
+    "wikidata": "Q2118294",
+    "wikipedia": "pl:Aleje Jerozolimskie w Warszawie"
+  }
+},
+{
+  "type": "way",
+  "id": 4947234,
+  "center": {
+    "lat": 52.2474397,
+    "lon": 21.0307054
+  },
+  "tags": {
+    "bicycle": "no",
+    "bridge": "yes",
+    "highway": "secondary",
+    "highway:category:pl": "2",
+    "lanes": "2",
+    "layer": "1",
+    "lit": "yes",
+    "maxspeed": "50",
+    "maxweight:signed": "no",
+    "name": "Wybrzeże Szczecińskie",
+    "oneway": "yes",
+    "ref": "801",
+    "shoulder": "no",
+    "sidewalk:left": "no",
+    "sidewalk:right": "separate",
+    "smoothness": "excellent",
+    "surface": "asphalt",
+    "wikidata": "Q17550385",
+    "wikipedia": "pl:Ulica Wybrzeże Szczecińskie w Warszawie"
+  }
+},
+{
+  "type": "way",
+  "id": 4990565,
+  "center": {
+    "lat": 52.2477448,
+    "lon": 21.0439595
+  },
+  "tags": {
+    "bridge": "viaduct",
+    "electrified": "contact_line",
+    "frequency": "0",
+    "gauge": "1435",
+    "layer": "1",
+    "maxspeed": "60",
+    "name": "Linia średnicowa",
+    "operator": "PKP Polskie Linie Kolejowe",
+    "operator:short": "PKP PLK",
+    "passenger_lines": "4",
+    "railway": "rail",
+    "railway:preferred_direction": "forward",
+    "railway:shp": "yes",
+    "railway:track_class": "D3",
+    "railway:track_ref": "1C",
+    "ref": "2",
+    "usage": "main",
+    "voltage": "3000",
+    "wikidata": "Q7970891",
+    "wikipedia": "pl:Kolej średnicowa w Warszawie",
+    "workrules": "PL:Ir-1"
+  }
+},
+{
+  "type": "way",
+  "id": 5080119,
+  "center": {
+    "lat": 52.2589482,
+    "lon": 21.0040116
+  },
+  "tags": {
+    "bridge": "yes",
+    "cycleway:left": "no",
+    "cycleway:right": "separate",
+    "highway": "secondary",
+    "lanes": "2",
+    "layer": "1",
+    "lit": "yes",
+    "maxspeed": "50",
+    "maxweight:signed": "no",
+    "name": "Zygmunta Słomińskiego",
+    "name:etymology:wikidata": "Q8865075",
+    "old_name": "Szymanowska;Kłopot;Mariana Buczka",
+    "old_ref": "634;637",
+    "oneway": "yes",
+    "sidewalk:left": "no",
+    "sidewalk:right": "separate",
+    "smoothness": "excellent",
+    "surface": "asphalt",
+    "wikidata": "Q9366313",
+    "wikipedia": "pl:Ulica Zygmunta Słomińskiego w Warszawie"
+  }
+},
+{
+  "type": "way",
+  "id": 5080120,
+  "center": {
+    "lat": 52.2592076,
+    "lon": 21.0038466
+  },
+  "tags": {
+    "bridge": "viaduct",
+    "check_date": "2025-08-13",
+    "cycleway:both": "no",
+    "highway": "secondary",
+    "lanes": "2",
+    "layer": "1",
+    "lit": "yes",
+    "maxspeed": "50",
+    "maxweight:signed": "no",
+    "name": "Zygmunta Słomińskiego",
+    "name:etymology:wikidata": "Q8865075",
+    "note": "dwukierunkowa na czas prac",
+    "old_name": "Szymanowska;Kłopot;Mariana Buczka",
+    "old_ref": "634;637",
+    "oneway": "yes",
+    "sidewalk:left": "no",
+    "sidewalk:right": "separate",
+    "smoothness": "excellent",
+    "surface": "asphalt",
+    "wikidata": "Q9366313",
+    "wikipedia": "pl:Ulica Zygmunta Słomińskiego w Warszawie"
+  }
+},
+{
+  "type": "way",
+  "id": 5080403,
+  "center": {
+    "lat": 52.2593827,
+    "lon": 21.0037230
+  },
+  "tags": {
+    "bridge": "yes",
+    "electrified": "contact_line",
+    "frequency": "0",
+    "gauge": "1435",
+    "layer": "1",
+    "maxspeed": "80",
+    "name": "Linia obwodowa",
+    "operator": "PKP Polskie Linie Kolejowe",
+    "operator:short": "PKP PLK",
+    "passenger_lines": "2",
+    "railway": "rail",
+    "railway:preferred_direction": "forward",
+    "railway:shp": "yes",
+    "railway:track_class": "D3",
+    "railway:track_ref": "2WPT",
+    "ref": "20",
+    "source": "landsat",
+    "usage": "main",
+    "voltage": "3000",
+    "wikidata": "Q16567124",
+    "wikipedia": "pl:Kolej obwodowa w Warszawie",
+    "workrules": "PL:Ir-1"
+  }
+},
+{
+  "type": "way",
+  "id": 23450776,
+  "center": {
+    "lat": 52.2422634,
+    "lon": 21.0193544
+  },
+  "tags": {
+    "bridge": "viaduct",
+    "bridge:structure": "arch",
+    "highway": "residential",
+    "layer": "1",
+    "lit": "yes",
+    "maxheight": "3",
+    "maxspeed": "40",
+    "maxweight": "3.5",
+    "name": "Wiadukt Markiewicza",
+    "official_name": "Wiadukt im. Stanisława Markiewicza",
+    "sidewalk": "separate",
+    "surface": "sett",
+    "wikidata": "Q2331260",
+    "wikipedia": "pl:Wiadukt im. Stanisława Markiewicza w Warszawie"
+  }
+},
+{
+  "type": "way",
+  "id": 23554793,
+  "center": {
+    "lat": 52.2453007,
+    "lon": 21.0597213
+  },
+  "tags": {
+    "access": "no",
+    "bridge": "yes",
+    "highway": "path",
+    "layer": "1",
+    "name": "Międzynarodowa",
+    "note:en": "bridge closed, at risk of collapse",
+    "note:pl": "most zamknięty, grozi zawaleniem",
+    "note:uk": "міст закрито, є ризик обвалу",
+    "surface": "paved",
+    "wikidata": "Q9365665",
+    "wikipedia": "pl:Ulica Międzynarodowa w Warszawie"
+  }
+},
+{
+  "type": "way",
+  "id": 44184234,
+  "center": {
+    "lat": 52.2477407,
+    "lon": 21.0440371
+  },
+  "tags": {
+    "bridge": "viaduct",
+    "electrified": "contact_line",
+    "frequency": "0",
+    "gauge": "1435",
+    "layer": "1",
+    "maxspeed": "60",
+    "name": "Linia średnicowa",
+    "operator": "PKP Polskie Linie Kolejowe",
+    "operator:short": "PKP PLK",
+    "passenger_lines": "4",
+    "railway": "rail",
+    "railway:preferred_direction": "backward",
+    "railway:shp": "yes",
+    "railway:track_class": "C3",
+    "railway:track_ref": "4S",
+    "ref": "448",
+    "usage": "main",
+    "voltage": "3000",
+    "wikidata": "Q7970891",
+    "wikipedia": "pl:Kolej średnicowa w Warszawie",
+    "workrules": "PL:Ir-1"
+  }
+},
+{
+  "type": "way",
+  "id": 118239566,
+  "center": {
+    "lat": 52.2474074,
+    "lon": 21.0305156
+  },
+  "tags": {
+    "bicycle": "no",
+    "bridge": "yes",
+    "highway": "secondary",
+    "highway:category:pl": "2",
+    "lanes": "2",
+    "layer": "1",
+    "lit": "yes",
+    "maxspeed": "40",
+    "maxspeed:source": "sign",
+    "maxweight:signed": "no",
+    "name": "Wybrzeże Szczecińskie",
+    "oneway": "yes",
+    "ref": "801",
+    "shoulder": "no",
+    "sidewalk:left": "no",
+    "sidewalk:right": "separate",
+    "smoothness": "excellent",
+    "surface": "asphalt",
+    "wikidata": "Q17550385",
+    "wikipedia": "pl:Ulica Wybrzeże Szczecińskie w Warszawie"
+  }
+},
+{
+  "type": "way",
+  "id": 134471833,
+  "center": {
+    "lat": 52.2390806,
+    "lon": 21.0380594
+  },
+  "tags": {
+    "bridge": "yes",
+    "electrified": "contact_line",
+    "frequency": "0",
+    "gauge": "1435",
+    "layer": "1",
+    "maxspeed": "60",
+    "name": "Linia średnicowa",
+    "operator": "PKP Polskie Linie Kolejowe",
+    "operator:short": "PKP PLK",
+    "passenger_lines": "4",
+    "railway": "rail",
+    "railway:preferred_direction": "backward",
+    "railway:shp": "yes",
+    "railway:track_class": "C3",
+    "railway:track_ref": "4ŚR",
+    "ref": "448",
+    "usage": "main",
+    "voltage": "3000",
+    "wikidata": "Q7970891",
+    "wikipedia": "pl:Kolej średnicowa w Warszawie",
+    "workrules": "PL:Ir-1"
+  }
+},
+{
+  "type": "way",
+  "id": 134471838,
+  "center": {
+    "lat": 52.2391439,
+    "lon": 21.0379753
+  },
+  "tags": {
+    "bridge": "yes",
+    "electrified": "contact_line",
+    "frequency": "0",
+    "gauge": "1435",
+    "layer": "1",
+    "maxspeed": "80",
+    "name": "Linia średnicowa",
+    "operator": "PKP Polskie Linie Kolejowe",
+    "operator:short": "PKP PLK",
+    "passenger_lines": "4",
+    "railway": "rail",
+    "railway:preferred_direction": "backward",
+    "railway:shp": "yes",
+    "railway:track_class": "D3",
+    "railway:track_ref": "2ŚR",
+    "ref": "2",
+    "usage": "main",
+    "voltage": "3000",
+    "wikidata": "Q7970891",
+    "wikipedia": "pl:Kolej średnicowa w Warszawie",
+    "workrules": "PL:Ir-1"
+  }
+},
+{
+  "type": "way",
+  "id": 134472110,
+  "center": {
+    "lat": 52.2369666,
+    "lon": 21.0339088
+  },
+  "tags": {
+    "bridge": "yes",
+    "electrified": "contact_line",
+    "frequency": "0",
+    "gauge": "1435",
+    "layer": "1",
+    "maxspeed": "60",
+    "name": "Linia średnicowa",
+    "operator": "PKP Polskie Linie Kolejowe",
+    "operator:short": "PKP PLK",
+    "passenger_lines": "4",
+    "railway": "rail",
+    "railway:preferred_direction": "backward",
+    "railway:shp": "yes",
+    "railway:track_class": "C3",
+    "railway:track_ref": "4ŚR",
+    "ref": "448",
+    "usage": "main",
+    "voltage": "3000",
+    "wikidata": "Q7970891",
+    "wikipedia": "pl:Kolej średnicowa w Warszawie",
+    "workrules": "PL:Ir-1"
+  }
+},
+{
+  "type": "way",
+  "id": 134472112,
+  "center": {
+    "lat": 52.2370251,
+    "lon": 21.0338179
+  },
+  "tags": {
+    "bridge": "yes",
+    "electrified": "contact_line",
+    "frequency": "0",
+    "gauge": "1435",
+    "layer": "1",
+    "maxspeed": "80",
+    "name": "Linia średnicowa",
+    "operator": "PKP Polskie Linie Kolejowe",
+    "operator:short": "PKP PLK",
+    "passenger_lines": "4",
+    "railway": "rail",
+    "railway:preferred_direction": "backward",
+    "railway:shp": "yes",
+    "railway:track_class": "D3",
+    "railway:track_ref": "2ŚR",
+    "ref": "2",
+    "usage": "main",
+    "voltage": "3000",
+    "wikidata": "Q7970891",
+    "wikipedia": "pl:Kolej średnicowa w Warszawie",
+    "workrules": "PL:Ir-1"
+  }
+},
+{
+  "type": "way",
+  "id": 134472116,
+  "center": {
+    "lat": 52.2369432,
+    "lon": 21.0339450
+  },
+  "tags": {
+    "bridge": "yes",
+    "electrified": "contact_line",
+    "frequency": "0",
+    "gauge": "1435",
+    "layer": "1",
+    "maxspeed": "60",
+    "name": "Linia średnicowa",
+    "operator": "PKP Polskie Linie Kolejowe",
+    "operator:short": "PKP PLK",
+    "passenger_lines": "4",
+    "railway": "rail",
+    "railway:preferred_direction": "forward",
+    "railway:shp": "yes",
+    "railway:track_class": "C3",
+    "railway:track_ref": "3ŚR",
+    "ref": "448",
+    "usage": "main",
+    "voltage": "3000",
+    "wikidata": "Q7970891",
+    "wikipedia": "pl:Kolej średnicowa w Warszawie",
+    "workrules": "PL:Ir-1"
+  }
+},
+{
+  "type": "way",
+  "id": 134472117,
+  "center": {
+    "lat": 52.2390558,
+    "lon": 21.0380926
+  },
+  "tags": {
+    "bridge": "yes",
+    "electrified": "contact_line",
+    "frequency": "0",
+    "gauge": "1435",
+    "layer": "1",
+    "maxspeed": "60",
+    "name": "Linia średnicowa",
+    "operator": "PKP Polskie Linie Kolejowe",
+    "operator:short": "PKP PLK",
+    "passenger_lines": "4",
+    "railway": "rail",
+    "railway:preferred_direction": "forward",
+    "railway:shp": "yes",
+    "railway:track_class": "C3",
+    "railway:track_ref": "3ŚR",
+    "ref": "448",
+    "usage": "main",
+    "voltage": "3000",
+    "wikidata": "Q7970891",
+    "wikipedia": "pl:Kolej średnicowa w Warszawie",
+    "workrules": "PL:Ir-1"
+  }
+},
+{
+  "type": "way",
+  "id": 134472122,
+  "center": {
+    "lat": 52.2369997,
+    "lon": 21.0338573
+  },
+  "tags": {
+    "bridge": "yes",
+    "electrified": "contact_line",
+    "frequency": "0",
+    "gauge": "1435",
+    "layer": "1",
+    "maxspeed": "80",
+    "name": "Linia średnicowa",
+    "operator": "PKP Polskie Linie Kolejowe",
+    "operator:short": "PKP PLK",
+    "passenger_lines": "4",
+    "railway": "rail",
+    "railway:preferred_direction": "forward",
+    "railway:shp": "yes",
+    "railway:track_class": "D3",
+    "railway:track_ref": "1ŚR",
+    "ref": "2",
+    "usage": "main",
+    "voltage": "3000",
+    "wikidata": "Q7970891",
+    "wikipedia": "pl:Kolej średnicowa w Warszawie",
+    "workrules": "PL:Ir-1"
+  }
+},
+{
+  "type": "way",
+  "id": 134472124,
+  "center": {
+    "lat": 52.2391157,
+    "lon": 21.0380126
+  },
+  "tags": {
+    "bridge": "yes",
+    "electrified": "contact_line",
+    "frequency": "0",
+    "gauge": "1435",
+    "layer": "1",
+    "maxspeed": "80",
+    "name": "Linia średnicowa",
+    "operator": "PKP Polskie Linie Kolejowe",
+    "operator:short": "PKP PLK",
+    "passenger_lines": "4",
+    "railway": "rail",
+    "railway:preferred_direction": "forward",
+    "railway:shp": "yes",
+    "railway:track_class": "D3",
+    "railway:track_ref": "1ŚR",
+    "ref": "2",
+    "usage": "main",
+    "voltage": "3000",
+    "wikidata": "Q7970891",
+    "wikipedia": "pl:Kolej średnicowa w Warszawie",
+    "workrules": "PL:Ir-1"
+  }
+},
+{
+  "type": "way",
+  "id": 138232372,
+  "center": {
+    "lat": 52.2593458,
+    "lon": 21.0037463
+  },
+  "tags": {
+    "bridge": "yes",
+    "electrified": "contact_line",
+    "frequency": "0",
+    "gauge": "1435",
+    "layer": "1",
+    "maxspeed": "80",
+    "name": "Linia obwodowa",
+    "operator": "PKP Polskie Linie Kolejowe",
+    "operator:short": "PKP PLK",
+    "passenger_lines": "2",
+    "railway": "rail",
+    "railway:preferred_direction": "forward",
+    "railway:shp": "yes",
+    "railway:track_class": "D3",
+    "railway:track_ref": "1WPT",
+    "ref": "20",
+    "source": "landsat",
+    "usage": "main",
+    "voltage": "3000",
+    "wikidata": "Q16567124",
+    "wikipedia": "pl:Kolej obwodowa w Warszawie",
+    "workrules": "PL:Ir-1"
+  }
+},
+{
+  "type": "way",
+  "id": 149948127,
+  "center": {
+    "lat": 52.2477480,
+    "lon": 21.0438999
+  },
+  "tags": {
+    "bridge": "viaduct",
+    "electrified": "contact_line",
+    "frequency": "0",
+    "gauge": "1435",
+    "layer": "1",
+    "maxspeed": "60",
+    "name": "Linia średnicowa",
+    "operator": "PKP Polskie Linie Kolejowe",
+    "operator:short": "PKP PLK",
+    "passenger_lines": "4",
+    "railway": "rail",
+    "railway:preferred_direction": "backward",
+    "railway:shp": "yes",
+    "railway:track_class": "D3",
+    "railway:track_ref": "2C",
+    "ref": "2",
+    "usage": "main",
+    "voltage": "3000",
+    "wikidata": "Q7970891",
+    "wikipedia": "pl:Kolej średnicowa w Warszawie",
+    "workrules": "PL:Ir-1"
+  }
+},
+{
+  "type": "way",
+  "id": 149948131,
+  "center": {
+    "lat": 52.2477374,
+    "lon": 21.0440987
+  },
+  "tags": {
+    "bridge": "viaduct",
+    "electrified": "contact_line",
+    "frequency": "0",
+    "gauge": "1435",
+    "layer": "1",
+    "maxspeed": "60",
+    "name": "Linia średnicowa",
+    "operator": "PKP Polskie Linie Kolejowe",
+    "operator:short": "PKP PLK",
+    "passenger_lines": "4",
+    "railway": "rail",
+    "railway:preferred_direction": "forward",
+    "railway:shp": "yes",
+    "railway:track_class": "C3",
+    "railway:track_ref": "3S",
+    "ref": "448",
+    "usage": "main",
+    "voltage": "3000",
+    "wikidata": "Q7970891",
+    "wikipedia": "pl:Kolej średnicowa w Warszawie",
+    "workrules": "PL:Ir-1"
+  }
+},
+{
+  "type": "way",
+  "id": 198517310,
+  "center": {
+    "lat": 52.2609952,
+    "lon": 21.0103411
+  },
+  "tags": {
+    "bicycle": "no",
+    "bridge": "yes",
+    "bridge:structure": "truss",
+    "cycleway:both": "no",
+    "highway": "secondary",
+    "lanes": "4",
+    "lanes:backward": "2",
+    "lanes:forward": "2",
+    "layer": "2",
+    "lit": "yes",
+    "maxspeed": "50",
+    "maxweight:signed": "no",
+    "name": "Most Gdański",
+    "name:etymology:wikidata": "Q1792",
+    "name:pl": "Most Gdański",
+    "old_name": "Most przy Cytadeli",
+    "old_ref": "634;637",
+    "oneway": "no",
+    "sidewalk": "separate",
+    "smoothness": "good",
+    "surface": "asphalt",
+    "wikidata": "Q5529387",
+    "wikipedia": "pl:Most Gdański"
+  }
+},
+{
+  "type": "way",
+  "id": 229873110,
+  "center": {
+    "lat": 52.2430945,
+    "lon": 21.0435164
+  },
+  "tags": {
+    "bridge": "viaduct",
+    "electrified": "contact_line",
+    "frequency": "0",
+    "gauge": "1435",
+    "layer": "1",
+    "maxspeed": "80",
+    "name": "Linia średnicowa",
+    "operator": "PKP Polskie Linie Kolejowe",
+    "operator:short": "PKP PLK",
+    "passenger_lines": "4",
+    "railway": "rail",
+    "railway:preferred_direction": "forward",
+    "railway:shp": "yes",
+    "railway:track_class": "D3",
+    "railway:track_ref": "1C",
+    "ref": "2",
+    "usage": "main",
+    "voltage": "3000",
+    "wikidata": "Q7970891",
+    "wikipedia": "pl:Kolej średnicowa w Warszawie",
+    "workrules": "PL:Ir-1"
+  }
+},
+{
+  "type": "way",
+  "id": 229873111,
+  "center": {
+    "lat": 52.2431035,
+    "lon": 21.0434560
+  },
+  "tags": {
+    "bridge": "viaduct",
+    "electrified": "contact_line",
+    "frequency": "0",
+    "gauge": "1435",
+    "layer": "1",
+    "maxspeed": "80",
+    "name": "Linia średnicowa",
+    "operator": "PKP Polskie Linie Kolejowe",
+    "operator:short": "PKP PLK",
+    "passenger_lines": "4",
+    "railway": "rail",
+    "railway:preferred_direction": "backward",
+    "railway:shp": "yes",
+    "railway:track_class": "D3",
+    "railway:track_ref": "2C",
+    "ref": "2",
+    "usage": "main",
+    "voltage": "3000",
+    "wikidata": "Q7970891",
+    "wikipedia": "pl:Kolej średnicowa w Warszawie",
+    "workrules": "PL:Ir-1"
+  }
+},
+{
+  "type": "way",
+  "id": 229873114,
+  "center": {
+    "lat": 52.2430676,
+    "lon": 21.0437060
+  },
+  "tags": {
+    "bridge": "viaduct",
+    "electrified": "contact_line",
+    "frequency": "0",
+    "gauge": "1435",
+    "layer": "1",
+    "maxspeed": "60",
+    "name": "Linia średnicowa",
+    "operator": "PKP Polskie Linie Kolejowe",
+    "operator:short": "PKP PLK",
+    "passenger_lines": "4",
+    "railway": "rail",
+    "railway:preferred_direction": "backward",
+    "railway:shp": "yes",
+    "railway:track_class": "C3",
+    "railway:track_ref": "4S",
+    "ref": "448",
+    "usage": "main",
+    "voltage": "3000",
+    "wikidata": "Q7970891",
+    "wikipedia": "pl:Kolej średnicowa w Warszawie",
+    "workrules": "PL:Ir-1"
+  }
+},
+{
+  "type": "way",
+  "id": 229873115,
+  "center": {
+    "lat": 52.2430598,
+    "lon": 21.0437569
+  },
+  "tags": {
+    "bridge": "viaduct",
+    "electrified": "contact_line",
+    "frequency": "0",
+    "gauge": "1435",
+    "layer": "1",
+    "maxspeed": "60",
+    "name": "Linia średnicowa",
+    "operator": "PKP Polskie Linie Kolejowe",
+    "operator:short": "PKP PLK",
+    "passenger_lines": "4",
+    "railway": "rail",
+    "railway:preferred_direction": "forward",
+    "railway:shp": "yes",
+    "railway:track_class": "C3",
+    "railway:track_ref": "3S",
+    "ref": "448",
+    "usage": "main",
+    "voltage": "3000",
+    "wikidata": "Q7970891",
+    "wikipedia": "pl:Kolej średnicowa w Warszawie",
+    "workrules": "PL:Ir-1"
+  }
+},
+{
+  "type": "way",
+  "id": 229873147,
+  "center": {
+    "lat": 52.2487310,
+    "lon": 21.0447935
+  },
+  "tags": {
+    "bridge": "viaduct",
+    "electrified": "contact_line",
+    "frequency": "0",
+    "gauge": "1435",
+    "layer": "1",
+    "maxspeed": "60",
+    "name": "Linia średnicowa",
+    "operator": "PKP Polskie Linie Kolejowe",
+    "operator:short": "PKP PLK",
+    "passenger_lines": "4",
+    "railway": "rail",
+    "railway:preferred_direction": "backward",
+    "railway:shp": "yes",
+    "railway:track_class": "C3",
+    "railway:track_ref": "4S",
+    "ref": "448",
+    "usage": "main",
+    "voltage": "3000",
+    "wikidata": "Q7970891",
+    "wikipedia": "pl:Kolej średnicowa w Warszawie",
+    "workrules": "PL:Ir-1"
+  }
+},
+{
+  "type": "way",
+  "id": 229873150,
+  "center": {
+    "lat": 52.2487138,
+    "lon": 21.0448467
+  },
+  "tags": {
+    "bridge": "viaduct",
+    "electrified": "contact_line",
+    "frequency": "0",
+    "gauge": "1435",
+    "layer": "1",
+    "maxspeed": "60",
+    "name": "Linia średnicowa",
+    "operator": "PKP Polskie Linie Kolejowe",
+    "operator:short": "PKP PLK",
+    "passenger_lines": "4",
+    "railway": "rail",
+    "railway:preferred_direction": "forward",
+    "railway:shp": "yes",
+    "railway:track_class": "C3",
+    "railway:track_ref": "3S",
+    "ref": "448",
+    "usage": "main",
+    "voltage": "3000",
+    "wikidata": "Q7970891",
+    "wikipedia": "pl:Kolej średnicowa w Warszawie",
+    "workrules": "PL:Ir-1"
+  }
+},
+{
+  "type": "way",
+  "id": 229873156,
+  "center": {
+    "lat": 52.2487718,
+    "lon": 21.0446673
+  },
+  "tags": {
+    "bridge": "viaduct",
+    "electrified": "contact_line",
+    "frequency": "0",
+    "gauge": "1435",
+    "layer": "1",
+    "maxspeed": "60",
+    "name": "Linia średnicowa",
+    "operator": "PKP Polskie Linie Kolejowe",
+    "operator:short": "PKP PLK",
+    "passenger_lines": "4",
+    "railway": "rail",
+    "railway:preferred_direction": "backward",
+    "railway:shp": "yes",
+    "railway:track_class": "D3",
+    "railway:track_ref": "2C",
+    "ref": "2",
+    "usage": "main",
+    "voltage": "3000",
+    "wikidata": "Q7970891",
+    "wikipedia": "pl:Kolej średnicowa w Warszawie",
+    "workrules": "PL:Ir-1"
+  }
+},
+{
+  "type": "way",
+  "id": 229873157,
+  "center": {
+    "lat": 52.2487546,
+    "lon": 21.0447209
+  },
+  "tags": {
+    "bridge": "viaduct",
+    "electrified": "contact_line",
+    "frequency": "0",
+    "gauge": "1435",
+    "layer": "1",
+    "maxspeed": "60",
+    "name": "Linia średnicowa",
+    "operator": "PKP Polskie Linie Kolejowe",
+    "operator:short": "PKP PLK",
+    "passenger_lines": "4",
+    "railway": "rail",
+    "railway:preferred_direction": "forward",
+    "railway:shp": "yes",
+    "railway:track_class": "D3",
+    "railway:track_ref": "1C",
+    "ref": "2",
+    "usage": "main",
+    "voltage": "3000",
+    "wikidata": "Q7970891",
+    "wikipedia": "pl:Kolej średnicowa w Warszawie",
+    "workrules": "PL:Ir-1"
+  }
+},
+{
+  "type": "way",
+  "id": 237351914,
+  "center": {
+    "lat": 52.2359192,
+    "lon": 21.0412807
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "secondary",
+    "lanes": "2",
+    "layer": "2",
+    "lit": "yes",
+    "maxgcweightrating": "2.5",
+    "maxspeed": "50",
+    "maxweight:signed": "no",
+    "name": "Most Księcia Józefa Poniatowskiego",
+    "name:pl": "Most Księcia Józefa Poniatowskiego",
+    "old_name": "Most Mikołajewski",
+    "old_ref": "631",
+    "oneway": "yes",
+    "parking:both": "no",
+    "shoulder": "no",
+    "sidewalk:left": "no",
+    "sidewalk:right": "separate",
+    "smoothness": "excellent",
+    "surface": "asphalt",
+    "wikidata": "Q2340139",
+    "wikipedia": "pl:Most Poniatowskiego"
+  }
+},
+{
+  "type": "way",
+  "id": 242607702,
+  "center": {
+    "lat": 52.2417724,
+    "lon": 21.0341277
+  },
+  "tags": {
+    "agricultural": "no",
+    "bridge": "yes",
+    "bridge:structure": "suspension",
+    "cycleway:left": "no",
+    "cycleway:right": "separate",
+    "highway": "tertiary",
+    "lanes": "2",
+    "layer": "1",
+    "lit": "yes",
+    "maxgcwrating": "10",
+    "maxspeed": "50",
+    "maxweight:signed": "no",
+    "name": "Most Świętokrzyski",
+    "name:de": "Heilig-Kreuz-Brücke",
+    "name:pl": "Most Świętokrzyski",
+    "old_ref": "719",
+    "oneway": "yes",
+    "parking:both": "no",
+    "shoulder": "no",
+    "sidewalk:left": "no",
+    "sidewalk:right": "separate",
+    "smoothness": "excellent",
+    "surface": "asphalt",
+    "wikidata": "Q387805",
+    "wikipedia": "pl:Most Świętokrzyski"
+  }
+},
+{
+  "type": "way",
+  "id": 303805844,
+  "center": {
+    "lat": 52.2360344,
+    "lon": 21.0412187
+  },
+  "tags": {
+    "bridge": "yes",
+    "cycleway:both": "no",
+    "highway": "secondary",
+    "lanes": "2",
+    "layer": "2",
+    "lit": "yes",
+    "maxgcweightrating": "2.5",
+    "maxspeed": "50",
+    "maxweight:signed": "no",
+    "name": "Most Księcia Józefa Poniatowskiego",
+    "name:pl": "Most Księcia Józefa Poniatowskiego",
+    "old_name": "Most Mikołajewski",
+    "old_ref": "631",
+    "oneway": "yes",
+    "parking:both": "no",
+    "shoulder": "no",
+    "sidewalk:left": "no",
+    "sidewalk:right": "separate",
+    "smoothness": "excellent",
+    "surface": "asphalt",
+    "wikidata": "Q2340139",
+    "wikipedia": "pl:Most Poniatowskiego"
+  }
+},
+{
+  "type": "way",
+  "id": 331947895,
+  "center": {
+    "lat": 52.2340288,
+    "lon": 21.0316751
+  },
+  "tags": {
+    "bridge": "viaduct",
+    "bridge:structure": "beam",
+    "gez:inscription_date": "2012-07-24",
+    "heritage": "2",
+    "heritage:operator": "NID;GEZ",
+    "historic": "viaduct",
+    "layer": "1",
+    "man_made": "bridge",
+    "name": "Wiadukt Księcia Józefa Poniatowskiego",
+    "nid:inscription_date": "1965-07-01",
+    "official_name": "Wiadukt imienia Księcia Józefa Poniatowskiego",
+    "ref:gez": "SRO09708",
+    "ref:nid": "748",
+    "short_name": "Wiadukt im. Ks. J. Poniatowskiego"
+  }
+},
+{
+  "type": "way",
+  "id": 367143723,
+  "center": {
+    "lat": 52.2431772,
+    "lon": 21.0370894
+  },
+  "tags": {
+    "agricultural": "no",
+    "bridge": "yes",
+    "bridge:structure": "suspension",
+    "cycleway:left": "no",
+    "cycleway:right": "separate",
+    "highway": "tertiary",
+    "lanes": "3",
+    "layer": "1",
+    "lit": "yes",
+    "maxspeed": "50",
+    "maxweight": "5",
+    "name": "Most Świętokrzyski",
+    "name:pl": "Most Świętokrzyski",
+    "old_ref": "719",
+    "oneway": "yes",
+    "shoulder": "no",
+    "sidewalk:left": "no",
+    "sidewalk:right": "separate",
+    "smoothness": "excellent",
+    "surface": "asphalt",
+    "turn:lanes": "none|none|merge_to_left",
+    "wikidata": "Q387805",
+    "wikipedia": "pl:Most Świętokrzyski"
+  }
+},
+{
+  "type": "way",
+  "id": 367143725,
+  "center": {
+    "lat": 52.2418335,
+    "lon": 21.0344993
+  },
+  "tags": {
+    "bridge": "yes",
+    "bridge:structure": "suspension",
+    "cycleway:surface": "concrete",
+    "footway:surface": "concrete",
+    "highway": "cycleway",
+    "layer": "1",
+    "lit": "yes",
+    "name": "Most Świętokrzyski",
+    "name:pl": "Most Świętokrzyski",
+    "note": "TODO: ref=Niebieski szlak",
+    "segregated": "yes",
+    "surface": "concrete",
+    "wikidata": "Q387805",
+    "wikipedia": "pl:Most Świętokrzyski"
+  }
+},
+{
+  "type": "way",
+  "id": 367143726,
+  "center": {
+    "lat": 52.2420231,
+    "lon": 21.0342644
+  },
+  "tags": {
+    "bridge": "yes",
+    "bridge:structure": "suspension",
+    "cycleway:surface": "concrete",
+    "footway:surface": "concrete",
+    "highway": "cycleway",
+    "layer": "1",
+    "lit": "yes",
+    "name": "Most Świętokrzyski",
+    "name:de": "Heilig-Kreuz-Brücke",
+    "name:pl": "Most Świętokrzyski",
+    "segregated": "yes",
+    "surface": "concrete",
+    "width": "3",
+    "wikidata": "Q387805",
+    "wikipedia": "pl:Most Świętokrzyski"
+  }
+},
+{
+  "type": "way",
+  "id": 437146159,
+  "center": {
+    "lat": 52.2422431,
+    "lon": 21.0193927
+  },
+  "tags": {
+    "bridge": "viaduct",
+    "bridge:structure": "arch",
+    "layer": "1",
+    "man_made": "bridge",
+    "maxweight": "3.5",
+    "name": "Wiadukt Markiewicza",
+    "official_name": "Wiadukt im. Stanisława Markiewicza",
+    "wikidata": "Q2331260",
+    "wikipedia": "pl:Wiadukt im. Stanisława Markiewicza w Warszawie"
+  }
+},
+{
+  "type": "way",
+  "id": 778976847,
+  "center": {
+    "lat": 52.2505930,
+    "lon": 21.0099557
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "pedestrian",
+    "layer": "1",
+    "lit": "yes",
+    "name": "Nowomiejska",
+    "smoothness": "good",
+    "surface": "sett",
+    "vehicle": "private",
+    "wikidata": "Q11837342",
+    "wikipedia": "pl:Ulica Nowomiejska w Warszawie"
+  }
+},
+{
+  "type": "way",
+  "id": 1028356267,
+  "center": {
+    "lat": 52.2492740,
+    "lon": 21.0219803
+  },
+  "tags": {
+    "bridge": "yes",
+    "cycleway:both": "no",
+    "highway": "secondary",
+    "lanes": "4",
+    "lanes:backward": "2",
+    "lanes:forward": "2",
+    "lanes:psv": "2",
+    "lanes:psv:backward": "1",
+    "lanes:psv:forward": "1",
+    "layer": "1",
+    "lit": "yes",
+    "loc_name": "Trasa W-Z",
+    "maxspeed": "50",
+    "maxweight:signed": "no",
+    "name": "Most Śląsko-Dąbrowski",
+    "old_name": "Most Kierbedzia;Most Aleksandryjski",
+    "old_ref": "629",
+    "oneway": "no",
+    "psv:lanes:backward": "designated|",
+    "psv:lanes:forward": "designated|",
+    "sidewalk": "separate",
+    "smoothness": "excellent",
+    "surface": "asphalt",
+    "wikidata": "Q387127",
+    "wikipedia": "pl:Most Śląsko-Dąbrowski"
+  }
+},
+{
+  "type": "way",
+  "id": 1028356268,
+  "center": {
+    "lat": 52.2471447,
+    "lon": 21.0169891
+  },
+  "tags": {
+    "bridge": "yes",
+    "cycleway:both": "no",
+    "highway": "tertiary",
+    "lanes": "4",
+    "lanes:backward": "2",
+    "lanes:forward": "2",
+    "lanes:psv": "2",
+    "lanes:psv:backward": "1",
+    "lanes:psv:forward": "1",
+    "layer": "1",
+    "lit": "yes",
+    "loc_name": "Trasa W-Z",
+    "maxspeed": "40",
+    "maxweight:signed": "no",
+    "motorcar:conditional": "private @ (Mo-Fr 06:00-10:00, 15:00-19:00)",
+    "name": "Aleja „Solidarności”",
+    "name:etymology:wikidata": "Q1003",
+    "name:pl": "Aleja „Solidarności”",
+    "name:ru": "аллея Солидарности",
+    "old_ref": "629",
+    "oneway": "no",
+    "psv:lanes:backward": "designated|",
+    "psv:lanes:forward": "designated|",
+    "sidewalk": "separate",
+    "smoothness": "excellent",
+    "surface": "asphalt",
+    "wikidata": "Q4062603",
+    "wikipedia": "pl:Aleja „Solidarności” w Warszawie"
+  }
+},
+{
+  "type": "way",
+  "id": 1081198533,
+  "center": {
+    "lat": 52.2355532,
+    "lon": 21.0319714
+  },
+  "tags": {
+    "bridge": "yes",
+    "electrified": "contact_line",
+    "frequency": "0",
+    "gauge": "1435",
+    "layer": "1",
+    "maxspeed": "60",
+    "name": "Linia średnicowa",
+    "operator": "PKP Polskie Linie Kolejowe",
+    "operator:short": "PKP PLK",
+    "passenger_lines": "4",
+    "railway": "rail",
+    "railway:preferred_direction": "backward",
+    "railway:shp": "yes",
+    "railway:track_class": "C3",
+    "railway:track_ref": "4ŚR",
+    "ref": "448",
+    "usage": "main",
+    "voltage": "3000",
+    "wikidata": "Q7970891",
+    "wikipedia": "pl:Kolej średnicowa w Warszawie",
+    "workrules": "PL:Ir-1"
+  }
+},
+{
+  "type": "way",
+  "id": 1081198534,
+  "center": {
+    "lat": 52.2355300,
+    "lon": 21.0320120
+  },
+  "tags": {
+    "bridge": "yes",
+    "electrified": "contact_line",
+    "frequency": "0",
+    "gauge": "1435",
+    "layer": "1",
+    "maxspeed": "60",
+    "name": "Linia średnicowa",
+    "operator": "PKP Polskie Linie Kolejowe",
+    "operator:short": "PKP PLK",
+    "passenger_lines": "4",
+    "railway": "rail",
+    "railway:preferred_direction": "forward",
+    "railway:shp": "yes",
+    "railway:track_class": "C3",
+    "railway:track_ref": "3ŚR",
+    "ref": "448",
+    "usage": "main",
+    "voltage": "3000",
+    "wikidata": "Q7970891",
+    "wikipedia": "pl:Kolej średnicowa w Warszawie",
+    "workrules": "PL:Ir-1"
+  }
+},
+{
+  "type": "way",
+  "id": 1081198536,
+  "center": {
+    "lat": 52.2345107,
+    "lon": 21.0301646
+  },
+  "tags": {
+    "bridge": "yes",
+    "electrified": "contact_line",
+    "frequency": "0",
+    "gauge": "1435",
+    "layer": "1",
+    "maxspeed": "60",
+    "name": "Linia średnicowa",
+    "operator": "PKP Polskie Linie Kolejowe",
+    "operator:short": "PKP PLK",
+    "passenger_lines": "4",
+    "railway": "rail",
+    "railway:preferred_direction": "forward",
+    "railway:shp": "yes",
+    "railway:track_class": "C3",
+    "railway:track_ref": "3ŚR",
+    "ref": "448",
+    "usage": "main",
+    "voltage": "3000",
+    "wikidata": "Q7970891",
+    "wikipedia": "pl:Kolej średnicowa w Warszawie",
+    "workrules": "PL:Ir-1"
+  }
+},
+{
+  "type": "way",
+  "id": 1081198537,
+  "center": {
+    "lat": 52.2345370,
+    "lon": 21.0301339
+  },
+  "tags": {
+    "bridge": "yes",
+    "electrified": "contact_line",
+    "frequency": "0",
+    "gauge": "1435",
+    "layer": "1",
+    "maxspeed": "60",
+    "name": "Linia średnicowa",
+    "operator": "PKP Polskie Linie Kolejowe",
+    "operator:short": "PKP PLK",
+    "passenger_lines": "4",
+    "railway": "rail",
+    "railway:preferred_direction": "backward",
+    "railway:shp": "yes",
+    "railway:track_class": "C3",
+    "railway:track_ref": "4ŚR",
+    "ref": "448",
+    "usage": "main",
+    "voltage": "3000",
+    "wikidata": "Q7970891",
+    "wikipedia": "pl:Kolej średnicowa w Warszawie",
+    "workrules": "PL:Ir-1"
+  }
+},
+{
+  "type": "way",
+  "id": 1480623762,
+  "center": {
+    "lat": 52.2355899,
+    "lon": 21.0319063
+  },
+  "tags": {
+    "bridge": "yes",
+    "electrified": "contact_line",
+    "frequency": "0",
+    "gauge": "1435",
+    "layer": "1",
+    "maxspeed": "80",
+    "name": "Linia średnicowa",
+    "operator": "PKP Polskie Linie Kolejowe",
+    "operator:short": "PKP PLK",
+    "passenger_lines": "4",
+    "railway": "rail",
+    "railway:preferred_direction": "forward",
+    "railway:shp": "yes",
+    "railway:track_class": "D3",
+    "railway:track_ref": "1ŚR",
+    "ref": "2",
+    "usage": "main",
+    "voltage": "3000",
+    "wikidata": "Q7970891",
+    "wikipedia": "pl:Kolej średnicowa w Warszawie",
+    "workrules": "PL:Ir-1"
+  }
+},
+{
+  "type": "way",
+  "id": 1480623763,
+  "center": {
+    "lat": 52.2356140,
+    "lon": 21.0318662
+  },
+  "tags": {
+    "bridge": "yes",
+    "electrified": "contact_line",
+    "frequency": "0",
+    "gauge": "1435",
+    "layer": "1",
+    "maxspeed": "80",
+    "name": "Linia średnicowa",
+    "operator": "PKP Polskie Linie Kolejowe",
+    "operator:short": "PKP PLK",
+    "passenger_lines": "4",
+    "railway": "rail",
+    "railway:preferred_direction": "backward",
+    "railway:shp": "yes",
+    "railway:track_class": "D3",
+    "railway:track_ref": "2ŚR",
+    "ref": "2",
+    "usage": "main",
+    "voltage": "3000",
+    "wikidata": "Q7970891",
+    "wikipedia": "pl:Kolej średnicowa w Warszawie",
+    "workrules": "PL:Ir-1"
+  }
+},
+{
+  "type": "way",
+  "id": 1480623764,
+  "center": {
+    "lat": 52.2346093,
+    "lon": 21.0300223
+  },
+  "tags": {
+    "bridge": "yes",
+    "electrified": "contact_line",
+    "frequency": "0",
+    "gauge": "1435",
+    "layer": "1",
+    "maxspeed": "80",
+    "name": "Linia średnicowa",
+    "operator": "PKP Polskie Linie Kolejowe",
+    "operator:short": "PKP PLK",
+    "passenger_lines": "4",
+    "railway": "rail",
+    "railway:preferred_direction": "backward",
+    "railway:shp": "yes",
+    "railway:track_class": "D3",
+    "railway:track_ref": "2ŚR",
+    "ref": "2",
+    "usage": "main",
+    "voltage": "3000",
+    "wikidata": "Q7970891",
+    "wikipedia": "pl:Kolej średnicowa w Warszawie",
+    "workrules": "PL:Ir-1"
+  }
+},
+{
+  "type": "way",
+  "id": 1480623765,
+  "center": {
+    "lat": 52.2345814,
+    "lon": 21.0300554
+  },
+  "tags": {
+    "bridge": "yes",
+    "electrified": "contact_line",
+    "frequency": "0",
+    "gauge": "1435",
+    "layer": "1",
+    "maxspeed": "80",
+    "name": "Linia średnicowa",
+    "operator": "PKP Polskie Linie Kolejowe",
+    "operator:short": "PKP PLK",
+    "passenger_lines": "4",
+    "railway": "rail",
+    "railway:preferred_direction": "forward",
+    "railway:shp": "yes",
+    "railway:track_class": "D3",
+    "railway:track_ref": "1ŚR",
+    "ref": "2",
+    "usage": "main",
+    "voltage": "3000",
+    "wikidata": "Q7970891",
+    "wikipedia": "pl:Kolej średnicowa w Warszawie",
+    "workrules": "PL:Ir-1"
+  }
+}
+
+  ]
+}

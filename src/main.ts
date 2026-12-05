@@ -1,11 +1,16 @@
-// The ride: a canvas of 320 by 180 pixels blown up to fill the window, and one thing to do — choose a lane.
+// The ride: a canvas of 240 by 135 pixels blown up to fill the window, and one thing to do — choose a lane.
+// Everything the player reads is drawn in the same pixels as the world, by src/ui.ts and src/font.ts.
 
 import { H, W } from './pixels';
 import { LANES, drawBank, drawPath, drawReeds, drawSky, drawSkyline, drawWater } from './scenery';
 import { drawRider } from './rider';
 import { RUN_SECONDS, SPEED, Track, drawThing } from './world';
+import { buttonAt, drawHud, drawHint, drawPanel } from './ui';
+import type { Button } from './ui';
 
-const RIDER_X = 96;
+const RIDER_X = 84;
+const TOTAL_KM = 2.5; // the real stretch of the left bank this ride covers, Śląsko-Dąbrowski to Poniatowski
+const LANE_TIME = 0.34; // seconds to slide from one lane to the next: a glide, not a jolt
 
 const app = document.querySelector<HTMLElement>('#app');
 if (app === null) throw new Error('Missing #app in index.html');
@@ -13,20 +18,9 @@ if (app === null) throw new Error('Missing #app in index.html');
 const css = document.createElement('style');
 css.textContent = `
   html, body { margin: 0; height: 100%; overflow: hidden; background: #0e131a; }
-  body { display: grid; place-items: center; font-family: ui-monospace, Menlo, monospace; }
+  body { display: grid; place-items: center; }
   #app { position: relative; }
   canvas { display: block; image-rendering: pixelated; touch-action: none; }
-  .caption { position: absolute; left: 0.7rem; bottom: 0.5rem; color: #e8eef2; font-size: 0.72rem;
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8); }
-  .caption b { color: #fff; font-weight: 600; }
-  .card { position: absolute; inset: 0; display: grid; place-content: center; gap: 0.7rem;
-    text-align: center; background: rgba(8, 13, 19, 0.74); color: #eef4f8; font-size: 0.85rem; }
-  .card[hidden] { display: none; }
-  .card h1 { margin: 0; font-size: 1rem; letter-spacing: 0.04em; }
-  .card p { margin: 0; color: #a6b6c4; max-width: 36ch; line-height: 1.55; }
-  .card button { justify-self: center; padding: 0.4rem 0.9rem; border: 1px solid #5b6f80;
-    border-radius: 2px; background: #15303f; color: #eaf3f8; font: inherit; cursor: pointer; }
-  .card button:hover { background: #1d4054; }
 `;
 document.head.append(css);
 
@@ -36,14 +30,6 @@ canvas.height = H;
 const ctx = canvas.getContext('2d');
 if (ctx === null) throw new Error('The canvas would not start');
 app.append(canvas);
-
-const caption = document.createElement('div');
-caption.className = 'caption';
-app.append(caption);
-
-const card = document.createElement('div');
-card.className = 'card';
-app.append(card);
 
 const fit = () => {
   const scale = Math.max(1, Math.min(Math.floor(window.innerWidth / W), Math.floor(window.innerHeight / H)));
@@ -55,122 +41,146 @@ window.addEventListener('resize', fit);
 
 const track = new Track();
 
+type Phase = 'welcome' | 'riding' | 'over';
+
 const ride = {
-  running: false,
-  over: false,
+  phase: 'welcome' as Phase,
   time: 0,
   distance: 0,
   spin: 0,
   lane: 1,
-  y: LANES[1] ?? 155,
+  from: 1,
+  to: 1,
+  tween: 1, // 1 means "standing still in a lane"
+  y: LANES[1] ?? 106,
   hop: 0,
-  tilt: 0,
+  lean: 0,
 };
+
+const kmNow = () => (TOTAL_KM * ride.time) / RUN_SECONDS;
 
 const start = () => {
-  ride.running = true;
-  ride.over = false;
-  card.hidden = true;
-};
-
-const finish = () => {
-  ride.running = false;
-  ride.over = true;
-  card.replaceChildren();
-  const title = document.createElement('h1');
-  title.textContent = 'End of the promenade';
-  const words = document.createElement('p');
-  words.textContent =
-    'Thirty seconds along the left bank, the Vistula on one side and Warsaw on the other. The rest of the river is still to be built.';
-  const again = document.createElement('button');
-  again.type = 'button';
-  again.textContent = 'Ride again';
-  again.addEventListener('click', reset);
-  card.append(title, words, again);
-  card.hidden = false;
+  ride.phase = 'riding';
 };
 
 const reset = () => {
   ride.time = 0;
   ride.distance = 0;
   ride.lane = 1;
-  ride.y = LANES[1] ?? 155;
+  ride.from = 1;
+  ride.to = 1;
+  ride.tween = 1;
+  ride.y = LANES[1] ?? 106;
   ride.hop = 0;
-  ride.tilt = 0;
+  ride.lean = 0;
   track.things.length = 0;
   track.reset();
   start();
 };
 
-const welcome = () => {
-  card.replaceChildren();
-  const title = document.createElement('h1');
-  title.textContent = 'Pelican on a bike';
-  const words = document.createElement('p');
-  words.textContent = 'Three lanes of promenade below the Science and Art Centre. Up and down to change one; nothing else to do.';
-  const go = document.createElement('button');
-  go.type = 'button';
-  go.textContent = 'Roll out';
-  go.addEventListener('click', start);
-  card.append(title, words, go);
-  card.hidden = false;
-};
-
 const steer = (step: number) => {
-  if (!ride.running) return;
+  if (ride.phase !== 'riding') return;
   const next = Math.min(LANES.length - 1, Math.max(0, ride.lane + step));
   if (next === ride.lane) return;
+  ride.from = ride.lane;
+  ride.to = next;
   ride.lane = next;
-  ride.hop = 4;
-  ride.tilt = step;
+  ride.tween = 0;
+};
+
+const ease = (t: number) => t * t * (3 - 2 * t);
+
+const panelButton = (): Button | null => {
+  if (ride.phase === 'welcome') {
+    return drawPanel(ctx, 'go', 'PELICAN ON A BIKE',
+      ['THREE LANES UNDER KOPERNIK.', 'THE RIVER IS ON THE LEFT.', 'UP AND DOWN TO CHANGE ONE.'], 'ROLL OUT');
+  }
+  if (ride.phase === 'over') {
+    return drawPanel(ctx, 'again', 'END OF THE PROMENADE',
+      [`YOU RODE ${kmNow().toFixed(2)} KM ALONG THE`, 'WESTERN BANK. THE REST OF', 'THE RIVER IS STILL TO COME.'], 'RIDE AGAIN');
+  }
+  return null;
 };
 
 window.addEventListener('keydown', (event) => {
   if (event.key === 'ArrowUp' || event.key === 'w' || event.key === 'W') {
     event.preventDefault();
-    steer(-1);
+    if (ride.phase === 'welcome') start();
+    else if (ride.phase === 'over') reset();
+    else steer(-1);
   } else if (event.key === 'ArrowDown' || event.key === 's' || event.key === 'S') {
     event.preventDefault();
-    steer(1);
+    if (ride.phase === 'riding') steer(1);
+  } else if (event.key === ' ' || event.key === 'Enter') {
+    event.preventDefault();
+    if (ride.phase === 'welcome') start();
+    else if (ride.phase === 'over') reset();
   }
 });
 
-// A tap or a click in the upper half of the picture rides up, in the lower half down.
+// Where the pointer is, in the little world's own pixels.
+const at = (event: PointerEvent) => {
+  const box = canvas.getBoundingClientRect();
+  return { x: ((event.clientX - box.left) / box.width) * W, y: ((event.clientY - box.top) / box.height) * H };
+};
+
 let held = false;
 canvas.addEventListener('pointerdown', (event) => {
+  const spot = at(event);
+  const button = panelButton();
+  if (button !== null && buttonAt(button, spot.x, spot.y)) {
+    if (button.id === 'go') start();
+    else reset();
+    return;
+  }
+  if (ride.phase !== 'riding') return;
   held = true;
-  const box = canvas.getBoundingClientRect();
-  steer(event.clientY < box.top + box.height / 2 ? -1 : 1);
+  steer(spot.y < H / 2 ? -1 : 1);
 });
 canvas.addEventListener('pointerup', () => {
   held = false;
 });
 canvas.addEventListener('pointermove', (event) => {
   if (!held) return;
-  const box = canvas.getBoundingClientRect();
-  steer(event.clientY < box.top + box.height / 2 ? -1 : 1);
+  const spot = at(event);
+  steer(spot.y < H / 2 ? -1 : 1);
 });
 
-if (new URLSearchParams(location.search).get('play') === null) welcome();
-else start();
+const params = new URLSearchParams(location.search);
+if (params.get('play') === null) ride.phase = 'welcome';
+else ride.phase = 'riding';
+
+// One step of the world. Split out so a screenshot can fast-forward: ?play&t=18 draws the ride as it was
+// at eighteen seconds, which is how the preview picture and the checks below are made.
+const advance = (dt: number) => {
+  if (ride.phase !== 'riding') return;
+  ride.time += dt;
+  ride.distance += SPEED * dt;
+  ride.spin += dt * 4.2;
+  track.update(ride.distance + W + 40);
+  if (ride.time >= RUN_SECONDS) ride.phase = 'over';
+};
+
+const warm = Number(params.get('t') ?? 0);
+for (let i = 0; i < Math.round(warm * 60); i++) advance(1 / 60);
 
 let last = performance.now();
 const frame = (now: number) => {
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
+  advance(dt);
 
-  if (ride.running) {
-    ride.time += dt;
-    ride.distance += SPEED * dt;
-    ride.spin += dt * 4.2;
-    track.update(ride.distance + W + 40);
-    if (ride.time >= RUN_SECONDS) finish();
+  if (ride.tween < 1) {
+    ride.tween = Math.min(1, ride.tween + dt / LANE_TIME);
+    const from = LANES[ride.from] ?? 106;
+    const to = LANES[ride.to] ?? 106;
+    ride.y = from + (to - from) * ease(ride.tween);
+    ride.lean = Math.sin(ride.tween * Math.PI) * (ride.to > ride.from ? 1 : -1);
+  } else {
+    ride.y = LANES[ride.lane] ?? 106;
+    ride.lean += (0 - ride.lean) * Math.min(1, dt * 8);
   }
-
-  const floor = LANES[ride.lane] ?? 155;
-  ride.y += (floor - ride.y) * Math.min(1, dt * 9);
   ride.hop = Math.max(0, ride.hop - dt * 14);
-  ride.tilt += (0 - ride.tilt) * Math.min(1, dt * 6);
 
   drawSky(ctx, now / 1000, ride.distance);
   drawSkyline(ctx, ride.distance);
@@ -178,22 +188,23 @@ const frame = (now: number) => {
   drawBank(ctx, ride.distance);
   drawPath(ctx, ride.distance);
 
-  const passing = track.things.filter((thing) => !ride.over);
-  for (const thing of passing) {
+  for (const thing of track.things) {
     drawThing(ctx, thing, thing.x - ride.distance);
-    if (ride.running && thing.lane === ride.lane && !thing.bumped && Math.abs(thing.x - ride.distance - RIDER_X) < 6) {
+    if (ride.phase === 'riding' && thing.lane === ride.lane && !thing.bumped && Math.abs(thing.x - ride.distance - RIDER_X) < 6) {
       thing.bumped = true;
       ride.hop = 5;
     }
   }
 
-  drawRider(ctx, RIDER_X, ride.y, ride.spin, ride.hop, ride.tilt);
+  drawRider(ctx, RIDER_X, ride.y, ride.spin, ride.hop, ride.lean);
   drawReeds(ctx, ride.distance, now / 1000);
 
-  const left = Math.max(0, RUN_SECONDS - ride.time);
-  caption.innerHTML = ride.over
-    ? '<b>↑ ↓</b> to ride again'
-    : `<b>↑ ↓</b> to change lane · ${left.toFixed(0)} s`;
+  if (ride.phase === 'riding') {
+    drawHud(ctx, kmNow(), TOTAL_KM);
+    drawHint(ctx, '↑↓ CHANGE LANE');
+  } else {
+    panelButton();
+  }
 
   requestAnimationFrame(frame);
 };

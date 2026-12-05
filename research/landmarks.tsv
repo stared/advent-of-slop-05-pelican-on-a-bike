@@ -1,0 +1,139 @@
+bank	lat	lon	name	kind
+west	52.241851	21.028642	Centrum Nauki Kopernik	museum
+river	52.241946	21.034394	Most Świętokrzyski	bridge
+west	52.240259	21.032079	Syrena	attraction
+west	52.239183	21.029371	Parafia Świętej Teresy od Dzieciątka Jezus	yes
+west	52.242243	21.019393	Wiadukt Markiewicza	bridge
+east	52.247612	21.027569	Warszawski Południk Zerowy	memorial
+river	52.246670	21.025961	Kładka Magdaleny Abakanowicz	attraction
+river	52.239101	21.038036	Most Średnicowy	bridge
+west	52.242500	21.018017	Polskie Towarzystwo Higieniczne	building
+west	52.241182	21.017306	Kościół Wizytek	church
+west	52.241728	21.016364	Bolesław Prus	memorial
+west	52.241116	21.016605	Stefan Wyszyński	memorial
+west	52.234029	21.031675	Wiadukt Księcia Józefa Poniatowskiego	viaduct
+west	52.242802	21.015470	Józef Poniatowski	memorial
+west	52.242630	21.014720	Galeria Kordegarda	gallery
+west	52.243447	21.015661	Kościół Wniebowzięcia Najświętszej Maryi Panny i świętego Józefa Oblubieńca	yes
+?	52.251765	21.030749	Bazylika Katedralna Świętego Michała Archanioła i Świętego Floriana Męczennika	place_of_worship
+west	52.241392	21.013139	Krzyż Papieski	memorial
+west	52.238736	21.016786	Kościół pw. Świętego Krzyża	yes
+west	52.240658	21.012756	Pomnik Ofiar Tragedii Smoleńskiej	memorial
+?	52.252553	21.028071	Miś	artwork
+west	52.240952	21.011302	Grób Nieznanego Żołnierza	monument
+?	52.249265	21.021970	Most Śląsko-Dąbrowski	bridge
+river	52.235944	21.041151	Most Księcia Józefa Poniatowskiego	bridge
+west	52.245233	21.014529	Kościół Niepokalanego Poczęcia Najświętszej Maryi Panny	yes
+west	52.244981	21.013156	Muzeum Karykatury	museum
+west	52.239289	21.011464	Zachęta	gallery
+east	52.242061	21.052419	Edward Mandell House	memorial
+west	52.246206	21.014391	Kościół pw. Świętej Anny	church
+east	52.238994	21.048310	Kazimierz Górski	memorial
+?	52.254242	21.032287	Mogiła "Rzezi Pragi"	memorial
+east	52.238048	21.047279	Sztafeta	artwork
+west	52.247422	21.015769	Biblioteka Królewska	building
+west	52.241246	21.007280	Wodozbiór "Świątynia Vesty"	building
+?	52.254005	21.026496	Nosorożec	artwork
+west	52.238589	21.011466	Kościół Świętej Trójcy	church
+west	52.240497	21.008284	Pamięci o Marszałku Piłsudskim	memorial
+west	52.247225	21.014405	Fragmenty Kolumny Zygmunta	memorial
+?	52.254810	21.033244	Cerkiew metropolitalna Świętej Równej Apostołom Marii Magdaleny	yes
+west	52.248333	21.015822	Arkady Kubickiego	building
+east	52.247982	21.044765	70 lat Totalizatora Sportowego	artwork
+west	52.247894	21.014792	Zamek Królewski	attraction
+west	52.242868	21.006287	Kościół Świętego Antoniego Padewskiego	yes
+west	52.247253	21.013378	Kolumna Zygmunta	attraction
+west	52.247253	21.013378	Kolumna Zygmunta	attraction
+west	52.247740	21.014155	Wieża Zegarowa	attraction
+west	52.244193	21.008227	Kościół św. Brata Alberta i św. Andrzeja Apostoła	place_of_worship
+?	52.251691	21.039436	Muzeum Warszawskiej Pragi	museum
+?	52.249556	21.016826	Julian Kulski i Stefan Starzyński	memorial
+west	52.247390	21.013134	Most gotycki	bridge
+west	52.247872	21.013871	Plac Zamkowy	attraction
+?	52.255637	21.033384	Ofiarom Rzezi Pragi	memorial
+west	52.235888	21.013093	Pomnik Powstańców Warszawy	memorial
+west	52.248251	21.013872	Mansjonaria	building
+west	52.247826	21.013121	Kamienica Pod Pelikanem	building
+west	52.245954	21.009726	#NieZapominajmy	memorial
+west	52.248200	21.013440	Kamienicą Gautierów	building
+west	52.240089	21.005605	Pamięci Polaków poległych w II wojnie światowej	memorial
+?	52.256042	21.026380	Sajmirki	attraction
+?	52.256013	21.026303	Koczkodan błotny	attraction
+?	52.255971	21.026203	Kapucynka czubata	attraction
+west	52.248274	21.013327	Galeria Twórczości Dzieci i Młodzieży	building
+?	52.256027	21.026220	Wybieg dla małp	attraction
+west	52.248721	21.014034	Dwór Dziekana Kapituły	building
+?	52.254969	21.024438	Kondory	attraction
+?	52.248963	21.014377	Plebania	building
+?	52.256025	21.026144	Makak czubaty	attraction
+west	52.245910	21.009202	Warszawska Nike	artwork
+?	52.254292	21.023124	Duże ptaki	attraction
+?	52.254795	21.023934	Flaming chilijski	attraction
+?	52.248881	21.013624	Archikatedra pw. Świętego Jana Chrzciciela	church
+?	52.254314	21.022413	Wydra europejska	attraction
+?	52.255032	21.023586	Ptactwo wodne	attraction
+west	52.248252	21.012265	Kościół pw. Świętego Marcina	place_of_worship
+west	52.244735	21.006253	Reduta Bank Polski	attraction
+east	52.246287	21.051326	Muzeum Fabryka Czekolady Wedla	museum
+west	52.246879	21.009658	Kościół Przemienienia Pańskiego	place_of_worship
+?	52.248981	21.013115	Sanktuarium Matki Bożej Łaskawej	place_of_worship
+?	52.255500	21.023977	Willa Antoniny i Jana Żabińskich	building
+?	52.256033	21.024769	Pandka ruda	attraction
+?	52.249732	21.014135	Siłacz	artwork
+?	52.248965	21.012367	Kamienica Pod Okrętem	building
+?	52.255185	21.022600	Foka szara	attraction
+west	52.248222	21.010865	Jan Kiliński	memorial
+?	52.255999	21.023477	Markur turkmeński	attraction
+?	52.256303	21.023768	Walabia Bennetta	attraction
+east	52.246532	21.052825	Kościół pw. Matki Boskiej Zwycięskiej	yes
+?	52.256017	21.022954	Ptaki wodne	attraction
+?	52.255671	21.022259	Pampasowiec grzywiasty	attraction
+west	52.247770	21.009010	Cerkiew pw. Zaśnięcia Najświętszej Marii Panny	place_of_worship
+?	52.255540	21.021916	Jeleń	attraction
+?	52.249793	21.012187	Rynek Starego Miasta	attraction
+?	52.249788	21.012174	Syrenka Warszawska	attraction
+?	52.255983	21.022457	Ptaki wodne	attraction
+west	52.239602	21.002468	Tadeusz Kościuszko	memorial
+?	52.249114	21.049367	Kaplica pw. Matki Boskiej Częstochowskiej	yes
+west	52.243957	21.002034	Stefan Starzyński	memorial
+west	52.245391	21.004263	Muzeum Niepodległości	museum
+west	52.233653	21.011781	Dom pod Orłami	building
+west	52.246899	21.006629	Altana ogrodowa	building
+?	52.255939	21.021673	Ptaki	attraction
+?	52.252771	21.043942	Kaplica pw. Świętego Wojciecha	yes
+?	52.250066	21.011416	Kamienica Klemensowska	building
+?	52.250020	21.011329	Kamienica Montelupich	building
+?	52.250211	21.011645	Kamienica Kleinpoldowska	building
+?	52.250120	21.011492	Kamienica Talentich	building
+?	52.250187	21.011558	Kamienica Pod Murzynkiem	building
+west	52.244641	21.002183	Gruba Kaśka	tower
+?	52.249686	21.010582	Dom Szewców	building
+?	52.250138	21.011170	Kamienica Czechowska	building
+?	52.251193	21.012788	Plenerowa Galeria Zbigniewa Maleszewskiego	gallery
+?	52.250193	21.011091	Kamienica Smockich	building
+?	52.250237	21.011071	Kamienica Mirosławska	building
+?	52.250297	21.011076	Kamienica Gębińska	building
+?	52.254638	21.042427	CPN	attraction
+west	52.248430	21.007218	Collegium Nobilium	building
+?	52.250588	21.010184	Barbakan	attraction
+west	52.248866	21.006976	Katedra polowa Wojska Polskiego Najświętszej Maryi Panny Królowej Polski	place_of_worship
+?	52.252782	21.013482	Wisłostrada	memorial
+?	52.252103	21.012119	Stara Prochownia	building
+?	52.250548	21.009094	Kościół pw. Świętego Ducha	church
+west	52.233095	21.009004	Muzeum Sztuki Nowoczesnej	gallery
+?	52.250750	21.009065	Per Artem Ad Deum	gallery
+?	52.251401	21.009397	Kościół pw. Świętego Jacka	church
+?	52.249373	21.005921	Pomnik Powstania Warszawskiego	memorial
+west	52.235121	21.003514	Kościół Wszystkich Świętych	place_of_worship
+?	52.255542	21.044959	Koneser	attraction
+west	52.236058	21.001075	Synagoga Nożyków	attraction
+?	52.249259	21.003839	Pałac Krasińskich	building
+?	52.253960	21.011447	Multimedialny Park Fontann	attraction
+?	52.253561	21.009610	Kościół pw. św. Benona	church
+?	52.253199	21.008811	Kościół pw. św. Kazimierza	place_of_worship
+?	52.252895	21.008210	Rynek Nowego Miasta	attraction
+west	52.231768	21.006179	Pałac Kultury i Nauki	attraction
+?	52.254307	21.009036	Kościół parafialny pw. Nawiedzenia Najświętszej Maryi Panny	church
+?	52.253574	21.006307	Kościół pw. Stygmatów św. Franciszka	place_of_worship
+?	52.256000	21.054800	Hala postojowa tramwajów	building
+?	52.253507	21.000695	Kościół Świętego Jana Bożego	place_of_worship

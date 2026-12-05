@@ -1,8 +1,8 @@
-// The little world is 320 by 180 pixels, drawn one pixel at a time and then blown up. Everything here is about
+// The little world is 240 by 135 pixels, drawn one pixel at a time and then blown up. Everything here is about
 // putting single pixels down without much fuss.
 
-export const W = 320;
-export const H = 180;
+export const W = 240;
+export const H = 135;
 
 // One colour per character in the sprite maps below. A dot is left alone, so shapes keep their holes.
 export type Ink = Record<string, string>;
