@@ -78,6 +78,23 @@ const castle = (ctx: CanvasRenderingContext2D, x: number, ink: string) => {
   rect(ctx, x + 22, FAR_GROUND - 19, 2, 2, ink);
 };
 
+// The Słasko-Dąbrowski bridge, the next thing north along the bank: a low deck on concrete piers with a ramp
+// climbing to it at either end. It is the last of the four names on the start menu, and the only one of them
+// that is a shape rather than a street.
+const bridge = (ctx: CanvasRenderingContext2D, x: number, ink: string) => {
+  const deck = FAR_GROUND - 7;
+  const pale = mix(ink, HAZE, 0.5);
+  rect(ctx, x, deck, 132, 2, ink); // the deck, laid across the horizon
+  rect(ctx, x, deck - 1, 132, 1, pale); // the parapet, catching what light there is
+  for (let i = 10; i < 132; i += 26) rect(ctx, x + i, deck + 2, 5, FAR_GROUND - deck - 2, mix(ink, HAZE, 0.35)); // the piers
+  for (let i = 0; i < 18; i++) {
+    const up = 1 + Math.floor(i / 3); // the ramp on the near side, climbing to the deck
+    rect(ctx, x - 18 + i, FAR_GROUND - up, 1, up, pale);
+    const down = Math.max(1, 7 - Math.floor(i / 3)); // and the one on the far side, climbing away from it
+    rect(ctx, x + 132 + i, FAR_GROUND - down, 1, down, pale);
+  }
+};
+
 export const drawHorizon = (ctx: CanvasRenderingContext2D, scroll: number) => {
   // The air itself, from the foot of the sky down to where our own bank begins. Painted first, so that no row
   // of the picture is ever left bare and showing the page behind it.
@@ -97,6 +114,7 @@ export const drawHorizon = (ctx: CanvasRenderingContext2D, scroll: number) => {
     oldTown(c, x + 20, FAR_INK);
     castle(c, x + 300, mix(FAR_INK, HAZE, 0.2));
     pkin(c, x + 430, mix(FAR_INK, HAZE, 0.1));
+    bridge(c, x + 520, mix(FAR_INK, HAZE, 0.3));
     for (let i = 0; i < 9; i++) bump(c, x + 40 + i * 74, FAR_GROUND + 2, 22, 4 + (i % 3) * 2, mix(GREEN_DARK, HAZE, 0.45));
   });
 };
@@ -109,16 +127,25 @@ const MID_GROUND = 58; // a little higher up the picture than our own bank, whic
 export const drawMiddle = (ctx: CanvasRenderingContext2D, scroll: number) => {
   repeat(ctx, scroll * 0.18, MID, (c, x) => {
     const roll = seeded(77);
-    for (let i = 0; i < 13; i++) {
-      const bx = x + i * 40;
-      const w = 22 + Math.floor(roll() * 14);
-      const h = 7 + Math.floor(roll() * 8);
-      const ink = i % 3 === 0 ? mix(BRICK, HAZE, 0.35) : mix(MID_INK, HAZE, 0.12);
+    // Blocks of flats and the odd office, with gaps between them: a skyline, not a fence. Widths, heights and
+    // colours all wander, and every fourth one is taller than the rest so the line has a rhythm.
+    let bx = x;
+    for (let i = 0; i < 9; i++) {
+      const w = 18 + Math.floor(roll() * 16);
+      const tower = roll() < 0.24;
+      const h = tower ? 18 + Math.floor(roll() * 10) : 7 + Math.floor(roll() * 7);
+      if (roll() < 0.2) {
+        bx += w + 8 + Math.floor(roll() * 10); // a gap: a street, or a courtyard too far to see into
+        continue;
+      }
+      const ink = roll() < 0.3 ? mix(BRICK, HAZE, 0.32) : mix(MID_INK, HAZE, 0.1);
       rect(c, bx, MID_GROUND - h, w, h, ink);
       rect(c, bx - 1, MID_GROUND - h - 1, w + 2, 2, mix(ROOF, HAZE, 0.4)); // a roof line, so they read as buildings
+      if (tower) rect(c, bx + Math.floor(w / 2) - 1, MID_GROUND - h - 4, 2, 3, mix(MID_DARK, HAZE, 0.2)); // a mast
       for (let row = MID_GROUND - h + 3; row < MID_GROUND - 2; row += 4) {
         for (let col = bx + 2; col < bx + w - 2; col += 5) rect(c, col, row, 2, 2, mix(MID_DARK, '#3c4650', 0.4));
       }
+      bx += w + 2 + Math.floor(roll() * 6);
     }
     // and the parks and trees that fill the gaps between them, down to where our own bank begins
     for (let i = 0; i < 8; i++) {

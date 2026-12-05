@@ -45,6 +45,9 @@ fit();
 window.addEventListener('resize', fit);
 
 const params = new URLSearchParams(location.search);
+// A practice ride: bumps still flash and still bounce, but no heart is spent. For the screenshots and for
+// anyone who wants the promenade without the score.
+const FREE = params.get('free') !== null;
 const clampStage = (n: number) => Math.min(STAGES.length - 1, Math.max(0, Math.round(n)));
 const track = new Track();
 
@@ -122,7 +125,7 @@ const advance = (dt: number) => {
     if (Math.abs(thing.x - ride.distance - RIDER_X) > 7) continue;
     thing.bumped = true;
     ride.hop = 5;
-    ride.lives -= 1;
+    if (!FREE) ride.lives -= 1;
     ride.flash = 0.6;
     if (ride.lives <= 0) ride.phase = 'over';
   }

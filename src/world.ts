@@ -122,7 +122,7 @@ export class Track {
   // The same promenade every time, for as many rides as anyone wants — but a different one from each start.
   reset(from = 0) {
     this.roll = seeded(this.seed + from);
-    this.next = from + 240;
+    this.next = from + 420; // a little runway before the first thing to swerve around
     this.things.length = 0;
   }
 
@@ -139,11 +139,13 @@ export class Track {
       const stage = this.stageAt(this.next);
       const lane = Math.floor(this.roll() * LANES.length);
       this.things.push({ kind: stage.things[Math.floor(this.roll() * stage.things.length)] ?? 'cone', lane, x: this.next, bumped: false });
-      if (this.roll() < 0.28) {
+      if (this.roll() < 0.22) {
         const other = (lane + 1 + Math.floor(this.roll() * (LANES.length - 1))) % LANES.length;
         this.things.push({ kind: stage.things[Math.floor(this.roll() * stage.things.length)] ?? 'cone', lane: other, x: this.next + 6, bumped: false });
       }
-      this.next += 150 + this.roll() * 130;
+      // A breath between things: two to four seconds of clear path at an unhurried pace, so the ride stays
+      // a ride and not a test of reflexes.
+      this.next += 220 + this.roll() * 180;
     }
     while (this.things.length > 0 && (this.things[0]?.x ?? 0) < until - 400) this.things.shift();
   }

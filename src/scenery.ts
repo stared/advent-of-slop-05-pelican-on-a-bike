@@ -166,19 +166,27 @@ export const drawPath = (ctx: CanvasRenderingContext2D, scroll: number) => {
     }
   }
 
-  // Grit and stains, so the stone is not a flat wash. Nothing here runs the whole width.
+  // Grit and stains, so the stone is not a flat wash. Each one is laid down in the world and then pushed through
+  // the same fan as the joints, so it slides along with the slabs and stretches as it comes near: texture that
+  // belongs to the ground, rather than specks floating over it.
   const roll = seeded(1717);
-  const speck = Array.from({ length: 150 }, () => ({
-    x: roll() * 480,
-    y: PATH_TOP + 3 + roll() * (tall - 5),
-    wide: roll() < 0.3 ? 2 : 1,
-    tall: roll() < 0.35 ? 2 : 1,
-    dark: roll() < 0.55,
-  }));
+  const speck = Array.from({ length: 120 }, () => {
+    const row = Math.floor(roll() * 5); // which course of slabs it lies in
+    return {
+      world: roll() * 480,
+      y: PATH_TOP + 6 + row * 7,
+      long: roll() < 0.4,
+      dark: roll() < 0.55,
+    };
+  });
   for (const dot of speck) {
-    const x = ((dot.x - scroll) % 480 + 480) % 480 - 240;
-    if (x < -2 || x > W) continue;
-    rect(ctx, x, dot.y, dot.wide, dot.tall, dot.dark ? STONE_DARK : STONE_LIGHT);
+    const topSpan = PATH_TOP + 2 - VP_Y;
+    const topX = ((((dot.world - scroll) % 480) + 480) % 480) - 240; // where it crosses the top of the path
+    const x = Math.round(VP_X + ((topX - VP_X) * (dot.y - VP_Y)) / topSpan);
+    if (x < -8 || x > W + 8) continue;
+    const reach = (slab * (dot.y - VP_Y)) / topSpan; // how far apart two joints are at this depth
+    const wide = Math.max(1, Math.round((dot.long ? 5 : 2) * (reach / slab)));
+    rect(ctx, x, dot.y, wide, 1, dot.dark ? STONE_DARK : STONE_LIGHT);
   }
 
   // The edge of the promenade, damp and darker where the river reaches it.

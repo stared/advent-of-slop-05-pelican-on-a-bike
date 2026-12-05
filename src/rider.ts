@@ -94,13 +94,15 @@ const wheel = (ctx: CanvasRenderingContext2D, ox: number, oy: number, c: { x: nu
   rect(ctx, cx - 1, cy - 1, 2, 2, METAL);
 };
 
-// One leg: a thigh from the hip down and forward, a knee, then a shin back down to the pedal. The bend is
-// the whole point — a straight bar from belly to pedal reads as a plank, a bent one reads as a leg.
+// One leg: a thigh from the hip down and forward to a knee that leads, then a shin back down to the pedal. The
+// bend is the whole point — a straight bar from belly to pedal reads as a plank, a bent one reads as a leg. The
+// knee is pushed forward of the line between hip and pedal by a fixed amount, so the leg is bent at every point
+// of the circle and not only at the top, which is where a straight-leg shortcut usually breaks.
 const leg = (ctx: CanvasRenderingContext2D, ox: number, oy: number, hipX: number, hipY: number, angle: number, ink: string) => {
   const px = CRANK.x + Math.cos(angle) * 4.5;
   const py = CRANK.y + Math.sin(angle) * 4.5;
-  const kneeX = hipX + (px - hipX) * 0.45 + 2.6;
-  const kneeY = hipY + (py - hipY) * 0.5;
+  const kneeX = hipX + (px - hipX) * 0.5 + 3.6;
+  const kneeY = hipY + (py - hipY) * 0.45 - 0.8;
   const run = (ax: number, ay: number, bx: number, by: number, w: number) => {
     const steps = Math.ceil(Math.hypot(bx - ax, by - ay) * 2) + 1;
     for (let i = 0; i <= steps; i++) {
@@ -108,9 +110,14 @@ const leg = (ctx: CanvasRenderingContext2D, ox: number, oy: number, hipX: number
       rect(ctx, ox + Math.round(ax + (bx - ax) * t), oy + Math.round(ay + (by - ay) * t), 1, w, ink);
     }
   };
+  bar(ctx, ox, oy, CRANK.x, CRANK.y, px, py, METAL); // the crank arm, out to the pedal
+  rect(ctx, ox + Math.round(px) - 1, oy + Math.round(py) + 1, 4, 1, TYRE); // the pedal
   run(hipX, hipY, kneeX, kneeY, 3); // the thigh, thicker: it is the meat of the leg
   run(kneeX, kneeY, px, py, 2); // the shin
-  rect(ctx, ox + Math.round(px) - 1, oy + Math.round(py), 4, 2, FOOT); // the webbed foot on the pedal
+  const fx = ox + Math.round(px) - 1;
+  const fy = oy + Math.round(py);
+  rect(ctx, fx, fy, 4, 1, FOOT); // the webbed foot, flat on the pedal
+  rect(ctx, fx + 4, fy, 1, 1, FOOT); // and a toe turned up at the front
 };
 
 // -------------------------------------------------------------------------------------------------- and together
