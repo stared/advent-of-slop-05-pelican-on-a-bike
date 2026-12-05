@@ -115,18 +115,55 @@ export const drawBank = (ctx: CanvasRenderingContext2D, scroll: number) => {
 
 // ---------------------------------------------------------------------------------------------------- the path
 
+// The promenade is a ground plane, not a band of colour, and the one thing that says so is perspective: every
+// joint that runs out towards the river converges on a single point, high above the top of the picture, because
+// the camera is up above the path and looking across it. The fan of joints is the whole of it.
+const VP_X = W / 2;
+const VP_Y = 0;
+
+// How much bigger a thing is the nearer the lane it stands in. The same vanishing point as the paving.
+export const depth = (y: number) => (y - VP_Y) / ((LANES[1] ?? 103) - VP_Y);
+
+// One paving joint, from the top of the path down to the water, leaning away from the centre as it comes near.
+const joint = (ctx: CanvasRenderingContext2D, xAtTop: number, top: number, bottom: number, ink: string) => {
+  const span = top - VP_Y;
+  for (let y = top; y < bottom; y++) {
+    rect(ctx, Math.round(VP_X + ((xAtTop - VP_X) * (y - VP_Y)) / span), y, 1, 1, ink);
+  }
+};
+
 export const drawPath = (ctx: CanvasRenderingContext2D, scroll: number) => {
   const tall = DAMP_TOP - PATH_TOP;
-  rect(ctx, 0, PATH_TOP, W, tall, STONE);
-  rect(ctx, 0, PATH_TOP, W, 1, STONE_LIGHT);
+
+  // The stone, hazier and paler where it is further from the camera and richer where it is near: the same
+  // atmospheric trick the sky and the far city use, on the ground under the wheels.
+  for (let y = 0; y < tall; y++) {
+    const t = y / tall;
+    const ink =
+      t < 0.55 ? mix(mix(STONE, HAZE, 0.5), STONE, t / 0.55) : mix(STONE, STONE_DARK, ((t - 0.55) / 0.45) * 0.4);
+    rect(ctx, 0, PATH_TOP + y, W, 1, ink);
+  }
+  rect(ctx, 0, PATH_TOP, W, 1, mix(STONE_LIGHT, HAZE, 0.5));
   rect(ctx, 0, PATH_TOP + 1, W, 1, STONE_DARK);
 
-  // Slabs of paving, laid end to end along the promenade. The joints run up and down the picture, which is
-  // the one direction a joint cannot be mistaken for a lane, and they are what makes the speed legible.
-  const slab = 26;
-  for (let x = -((scroll % slab) + slab) % slab; x < W; x += slab) {
-    rect(ctx, x, PATH_TOP + 2, 1, tall - 2, STONE_DARK);
-    rect(ctx, x + 1, PATH_TOP + 2, 1, tall - 2, STONE_LIGHT);
+  // Slabs of paving, laid end to end along the promenade. The joints that cross the path fan out from the
+  // vanishing point; the ends of the slabs run from one joint to the next, so each course is a line of dashes
+  // that follows the fan, staggered from column to column, and never one line the whole width, which is the
+  // one thing that could be mistaken for a lane.
+  const slab = 20;
+  const span = PATH_TOP + 2 - VP_Y;
+  const start = -(((scroll % slab) + slab) % slab) - slab * 3;
+  for (let x = start; x < W + slab * 3; x += slab) {
+    joint(ctx, x, PATH_TOP + 2, DAMP_TOP, STONE_DARK);
+    const which = Math.round((x + scroll) / slab);
+    for (let row = 0; row < 4; row++) {
+      if ((which + row) % 3 !== 0) continue;
+      const y = PATH_TOP + 6 + row * 8;
+      const reach = (slab * (y - VP_Y)) / span; // how far apart two joints are at this depth
+      const at = Math.round(VP_X + ((x - VP_X) * (y - VP_Y)) / span);
+      rect(ctx, at, y, Math.round(reach), 1, STONE_DARK);
+      rect(ctx, at, y + 1, Math.round(reach), 1, STONE_LIGHT);
+    }
   }
 
   // Grit and stains, so the stone is not a flat wash. Nothing here runs the whole width.
@@ -171,12 +208,19 @@ export const drawWater = (ctx: CanvasRenderingContext2D, time: number, scroll: n
     const x = ((spot.x - scroll * 0.3 - time * spot.drift) % 320 + 320) % 320 - 32;
     rect(ctx, x, spot.row, spot.len, 1, mix('#9ad8ee', WATER_LOW, (spot.row - WATER_TOP) / height));
   }
-  // A passenger boat, going nowhere in particular.
+  // A passenger boat, going nowhere in particular: a hull with a bow and a stern, a cabin with windows, a
+  // funnel, and a wake trailing off behind it.
   const boat = W - (((scroll * 0.35 + time * 5) % (W + 90)) - 45);
   const bob = Math.round(Math.sin(time * 1.7));
-  rect(ctx, boat, WATER_TOP + 5 + bob, 16, 3, '#eef2f0');
-  rect(ctx, boat + 2, WATER_TOP + 2 + bob, 11, 3, '#dfe7ea');
-  rect(ctx, boat + 5, WATER_TOP + 1 + bob, 2, 2, '#3f6f8f');
+  const by = WATER_TOP + 6 + bob;
+  rect(ctx, boat, by, 16, 2, '#eef2f0'); // the hull
+  rect(ctx, boat + 1, by + 2, 14, 1, '#c3ced4'); // the line where the hull meets the water
+  rect(ctx, boat - 1, by, 1, 1, '#eef2f0'); // the stern
+  rect(ctx, boat + 16, by, 1, 1, '#eef2f0'); // and the bow
+  rect(ctx, boat + 3, by - 3, 9, 3, '#dfe7ea'); // the cabin
+  rect(ctx, boat + 5, by - 2, 5, 1, '#3f6f8f'); // its windows
+  rect(ctx, boat + 12, by - 5, 2, 3, '#b0483a'); // a funnel
+  rect(ctx, boat - 5, by + 2, 5, 1, '#9ad8ee'); // a wake
 };
 
 // ---------------------------------------------------------------------------------------------------- in front of the camera

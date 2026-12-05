@@ -8,7 +8,7 @@ import { W, bump, mix, rect, seeded } from './pixels';
 
 const HAZE = '#a9bcc8'; // the wash of air between us and the horizon
 const HAZE_DARK = '#8ba3b2';
-const FAR_INK = '#7d95a6'; // the horizon, still pale but darker than the air behind it
+const FAR_INK = '#6e8a9d'; // the horizon, still pale but darker than the air behind it, so silhouettes read
 const MID_INK = '#8fa2a6';
 const MID_DARK = '#75898f';
 const STONE = '#cdc0a6';
@@ -44,12 +44,19 @@ const pkin = (ctx: CanvasRenderingContext2D, x: number, ink: string) => {
   for (let i = 1; i < 14; i += 2) rect(ctx, x + i, FAR_GROUND - 17, 1, 15, mix(ink, HAZE, 0.5));
 };
 
-// The old town: a crowd of gabled houses and two church spires, west of the promenade.
+// The old town: a crowd of gabled houses and two church spires, west of the promenade. A crowd, not a
+// wallpaper: the houses vary in width and height and leave gaps, so the skyline is not a row of identical teeth.
 const oldTown = (ctx: CanvasRenderingContext2D, x0: number, ink: string) => {
   const roll = seeded(4242);
-  for (let i = 0; i < 26; i++) {
-    const x = x0 + i * 9;
-    gable(ctx, x, FAR_GROUND, 8, 5 + Math.floor(roll() * 5), i % 5 === 0 ? mix(ink, STONE, 0.35) : ink);
+  let x = x0;
+  for (let i = 0; i < 15; i++) {
+    const w = 6 + Math.floor(roll() * 6);
+    if (roll() < 0.22) {
+      x += w + 3 + Math.floor(roll() * 5); // a gap: a square, or a street too narrow to see
+      continue;
+    }
+    gable(ctx, x, FAR_GROUND, w, 4 + Math.floor(roll() * 7), roll() < 0.25 ? mix(ink, STONE, 0.3) : ink);
+    x += w + 1 + Math.floor(roll() * 3);
   }
   // St Anne's and the Farny church, picking their way out of the crowd
   for (const [dx, tall] of [[62, 16], [176, 13]] as const) {
@@ -57,7 +64,7 @@ const oldTown = (ctx: CanvasRenderingContext2D, x0: number, ink: string) => {
     const top = FAR_GROUND - tall;
     rect(ctx, x, top, 6, tall, mix(ink, '#3f4b57', 0.25));
     for (let j = 0; j < 5; j++) {
-      const half = Math.floor(j / 2);
+      const half = Math.floor((4 - j) / 2); // narrowing as it climbs: a spire, not a mushroom
       rect(ctx, x + 3 - half, top - 1 - j, half * 2 + 1, 1, mix(ink, '#3f4b57', 0.25));
     }
   }
@@ -83,7 +90,9 @@ export const drawHorizon = (ctx: CanvasRenderingContext2D, scroll: number) => {
     const roll = seeded(31);
     for (let i = 0; i < 22; i++) {
       const bx = x + i * 32;
-      rect(c, bx, FAR_GROUND - 5 - Math.floor(roll() * 6), 27, 10 + Math.floor(roll() * 6), mix(HAZE, FAR_INK, 0.55));
+      const h = 4 + Math.floor(roll() * 8);
+      if (roll() < 0.3) continue; // gaps, so the horizon is a skyline and not a wall
+      rect(c, bx, FAR_GROUND - h, 20 + Math.floor(roll() * 8), h + 2, mix(HAZE, FAR_INK, 0.6));
     }
     oldTown(c, x + 20, FAR_INK);
     castle(c, x + 300, mix(FAR_INK, HAZE, 0.2));
@@ -104,9 +113,9 @@ export const drawMiddle = (ctx: CanvasRenderingContext2D, scroll: number) => {
       const bx = x + i * 40;
       const w = 22 + Math.floor(roll() * 14);
       const h = 7 + Math.floor(roll() * 8);
-      const ink = i % 3 === 0 ? mix(BRICK, HAZE, 0.5) : mix(MID_INK, HAZE, 0.28);
+      const ink = i % 3 === 0 ? mix(BRICK, HAZE, 0.35) : mix(MID_INK, HAZE, 0.12);
       rect(c, bx, MID_GROUND - h, w, h, ink);
-      rect(c, bx - 1, MID_GROUND - h - 1, w + 2, 2, mix(ROOF, HAZE, 0.55)); // a roof line, so they read as buildings
+      rect(c, bx - 1, MID_GROUND - h - 1, w + 2, 2, mix(ROOF, HAZE, 0.4)); // a roof line, so they read as buildings
       for (let row = MID_GROUND - h + 3; row < MID_GROUND - 2; row += 4) {
         for (let col = bx + 2; col < bx + w - 2; col += 5) rect(c, col, row, 2, 2, mix(MID_DARK, '#3c4650', 0.4));
       }

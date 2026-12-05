@@ -6,15 +6,16 @@ import { H, W } from './pixels';
 import { DAMP_TOP, LANES, PATH_TOP, drawBank, drawPath, drawReeds, drawSky, drawWater } from './scenery';
 import { drawHorizon, drawMiddle, drawView } from './city';
 import { drawRider } from './rider';
-import { RUN_SECONDS, SPEED, STAGES, Track, drawThing } from './world';
-import { SPEED_MAX, SPEED_MIN, drawEnd, drawHint, drawHud, drawMenu, drawSpeed, spotAt } from './ui';
+import { SPEED, STAGES, Track, drawThing } from './world';
+import { SPEED_MAX, SPEED_MIN, drawEnd, drawHearts, drawHint, drawHud, drawMenu, drawSpeed, menuRowAt, spotAt } from './ui';
 import type { Spot } from './ui';
 
 const RIDER_X = 84;
-const TOTAL_KM = 2.5; // the real stretch of the left bank this ride stands for
-const KMH_AT_ONE = 5; // what the lever reads at its middle: a pelican's amble along a bulwar
+const M_PER_PX = 0.05; // how much of the real promenade one pixel of the picture stands for
+const KMH_AT_ONE = 18; // what the lever reads at its middle: an unhurried ride along a bulwar
 const LANE_TIME = 0.34; // seconds to slide from one lane to the next: a glide, not a jolt
-const STEP_KMH = 0.5;
+const STEP_KMH = 1;
+const LIVES = 3;
 
 const app = document.querySelector<HTMLElement>('#app');
 if (app === null) throw new Error('Missing #app in index.html');
@@ -64,9 +65,11 @@ const ride = {
   y: LANES[1] ?? 103,
   hop: 0,
   lean: 0,
+  lives: LIVES,
+  flash: 0,
 };
 
-const kmNow = () => (TOTAL_KM * (ride.distance - ride.from)) / (SPEED * RUN_SECONDS);
+const kmNow = () => ((ride.distance - ride.from) * M_PER_PX) / 1000;
 const pace = () => ride.kmh / KMH_AT_ONE;
 
 const start = () => {
@@ -80,6 +83,8 @@ const start = () => {
   ride.y = LANES[1] ?? 103;
   ride.hop = 0;
   ride.lean = 0;
+  ride.lives = LIVES;
+  ride.flash = 0;
   track.reset(ride.from);
   ride.phase = 'riding';
 };
@@ -108,8 +113,19 @@ const advance = (dt: number) => {
   ride.time += dt;
   ride.distance += SPEED * pace() * dt;
   ride.spin += dt * 4.2 * pace();
+  ride.flash = Math.max(0, ride.flash - dt);
   track.update(ride.distance + W + 40);
-  if (ride.time >= RUN_SECONDS) ride.phase = 'over';
+
+  // A bump costs a heart, not the ride. Three of them, and then the card.
+  for (const thing of track.things) {
+    if (thing.bumped || thing.lane !== ride.lane) continue;
+    if (Math.abs(thing.x - ride.distance - RIDER_X) > 7) continue;
+    thing.bumped = true;
+    ride.hop = 5;
+    ride.lives -= 1;
+    ride.flash = 0.6;
+    if (ride.lives <= 0) ride.phase = 'over';
+  }
 };
 
 window.addEventListener('keydown', (event) => {
@@ -146,8 +162,8 @@ let endSpot: Spot | null = null;
 canvas.addEventListener('pointerdown', (event) => {
   const spot = at(event);
   if (ride.phase === 'menu') {
-    const row = Math.floor((spot.y - 56) / 11);
-    if (spot.y >= 56 && row >= 0 && row < STAGES.length) {
+    const row = menuRowAt(spot.y, STAGES.length);
+    if (row >= 0) {
       ride.chosen = row;
       start();
     }
@@ -205,20 +221,15 @@ const frame = (now: number) => {
   drawBank(ctx, ride.distance);
   drawPath(ctx, ride.distance);
 
-  for (const thing of track.things) {
-    drawThing(ctx, thing, thing.x - ride.distance);
-    if (ride.phase === 'riding' && thing.lane === ride.lane && !thing.bumped && Math.abs(thing.x - ride.distance - RIDER_X) < 6) {
-      thing.bumped = true;
-      ride.hop = 5;
-    }
-  }
+  for (const thing of track.things) drawThing(ctx, thing, thing.x - ride.distance);
 
   drawRider(ctx, RIDER_X, ride.y, ride.spin, ride.hop, ride.lean);
   drawWater(ctx, now / 1000, ride.distance);
   drawReeds(ctx, ride.distance, now / 1000);
 
   if (ride.phase === 'riding') {
-    drawHud(ctx, kmNow(), TOTAL_KM);
+    drawHud(ctx, kmNow());
+    drawHearts(ctx, ride.lives, LIVES, ride.flash);
     drawSpeed(ctx, ride.kmh);
     drawHint(ctx, '↑↓ LANE  ←→ SPEED');
   } else if (ride.phase === 'menu') {

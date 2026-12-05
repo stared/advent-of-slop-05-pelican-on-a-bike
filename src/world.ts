@@ -1,11 +1,10 @@
 // What is on the path, and where. The path is generated as you ride, so the same code will carry the whole
 // route later: a stage is just a stretch of the world with a name and its own mix of things to ride around.
 
-import { LANES } from './scenery';
+import { LANES, depth } from './scenery';
 import { rect, seeded, sprite } from './pixels';
 
-export const SPEED = 58; // pixels per second, the same for the bird, the path and everything on it
-export const RUN_SECONDS = 30;
+export const SPEED = 100; // pixels per second at the middle of the lever, which is 18 km/h: see M_PER_PX in main.ts
 
 export type Kind = 'cone' | 'puddle' | 'pigeon' | 'bin' | 'hole' | 'scooter';
 
@@ -78,14 +77,16 @@ const puddle = (ctx: CanvasRenderingContext2D, x: number, y: number, s: number) 
 };
 
 const hole = (ctx: CanvasRenderingContext2D, x: number, y: number, s: number) => {
-  rect(ctx, x + 2 * s, y - 2 * s, 10 * s, 4 * s, '#3a3d42');
-  rect(ctx, x, y - 1 * s, 14 * s, 2 * s, '#33363b');
-  rect(ctx, x + 3 * s, y - 2 * s, 8 * s, 1 * s, '#5a5e64');
+  const w = Math.round(14 * s);
+  rect(ctx, x, y - 2 * s, w, 4 * s, '#bcb5a6'); // the chamfered lip of the pothole, pale against the pit
+  rect(ctx, x + 1 * s, y - 1 * s, w - 2 * s, 3 * s, '#33363b'); // the pit itself
+  rect(ctx, x + 3 * s, y, w - 6 * s, 2 * s, '#24272c'); // deeper still in the middle
+  rect(ctx, x + 2 * s, y - 1 * s, 4 * s, 1 * s, '#8fc7e2'); // a little rainwater lying in it
 };
 
 export const drawThing = (ctx: CanvasRenderingContext2D, thing: Thing, x: number) => {
   const lane = thing.lane;
-  const s = 1 + lane * 0.12; // the nearer the lane, the bigger the thing
+  const s = depth(LANES[lane] ?? 155); // the nearer the lane, the bigger the thing
   const y = LANES[lane] ?? 155;
   if (thing.kind === 'cone') {
     rect(ctx, x - 4 * s, y - 1, 12 * s, 2, SHADOW);
@@ -142,7 +143,7 @@ export class Track {
         const other = (lane + 1 + Math.floor(this.roll() * (LANES.length - 1))) % LANES.length;
         this.things.push({ kind: stage.things[Math.floor(this.roll() * stage.things.length)] ?? 'cone', lane: other, x: this.next + 6, bumped: false });
       }
-      this.next += 92 + this.roll() * 70;
+      this.next += 150 + this.roll() * 130;
     }
     while (this.things.length > 0 && (this.things[0]?.x ?? 0) < until - 400) this.things.shift();
   }

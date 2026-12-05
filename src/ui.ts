@@ -1,7 +1,7 @@
 // The interface, drawn in the same pixels as everything else: the distance and speed in the corners, the
 // menu before the ride, and the card after it. No DOM text anywhere in the game.
 
-import { H, W, rect } from './pixels';
+import { H, W, rect, sprite } from './pixels';
 import { drawText, drawTextCentred, drawTextShadowed, textWidth } from './font';
 
 const PANEL = 'rgba(10, 16, 24, 0.86)';
@@ -13,30 +13,62 @@ const LIT = '#ffd479';
 const BUTTON = '#17394c';
 const BUTTON_EDGE = '#6f97ab';
 
-export const SPEED_MIN = 2.5; // kilometres an hour, at the slow end of the lever
-export const SPEED_MAX = 9;
+export const SPEED_MIN = 10; // kilometres an hour, at the slow end of the lever: a stroll beside the river
+export const SPEED_MAX = 32; // and at the other end, a pelican with somewhere to be
+
+// -------------------------------------------------------------------------------------------------- hearts
+
+const HEART_FULL = [
+  '.rr.rr.',
+  'rrrrrrr',
+  'rrrrrrr',
+  '.rrrrr.',
+  '..rrr..',
+  '...r...',
+];
+const HEART_LIT = [
+  '.rr.rr.',
+  'rwwrrrr',
+  'rrrrrrr',
+  '.rrrrr.',
+  '..rrr..',
+  '...r...',
+];
+const HEART_SPENT = [
+  '.oo.oo.',
+  'o....o.',
+  'o....o.',
+  '.o..o..',
+  '..oo...',
+  '...o...',
+];
+const HEART_INK: Record<string, string> = { r: '#e04a3d', w: '#ff9384', o: '#59636e' };
+
+export const drawHearts = (ctx: CanvasRenderingContext2D, left: number, of: number, flash: number) => {
+  for (let i = 0; i < of; i++) {
+    const full = i < left;
+    const justLost = full && flash > 0 && i === left;
+    sprite(ctx, full ? (justLost ? HEART_LIT : HEART_FULL) : HEART_SPENT, HEART_INK, W - 7 - (of - i) * 9, 5);
+  }
+};
 
 // --------------------------------------------------------------------------------------------- the corners
 
-// How far along the promenade we are, in kilometres, and a thin bar for how much of it is left.
-export const drawHud = (ctx: CanvasRenderingContext2D, km: number, total: number) => {
+// How far along the promenade we are, in kilometres. An odometer, not a countdown: it only ever goes up.
+export const drawHud = (ctx: CanvasRenderingContext2D, km: number) => {
   drawTextShadowed(ctx, `${km.toFixed(2)} KM`, 5, 4, INK);
-  const bar = 44;
-  rect(ctx, 5, 13, bar, 3, 'rgba(10, 16, 24, 0.65)');
-  rect(ctx, 5, 13, bar, 1, EDGE_DARK);
-  const filled = Math.round((bar - 2) * Math.min(1, Math.max(0, km / total)));
-  if (filled > 0) rect(ctx, 6, 14, filled, 1, EDGE);
 };
 
-// The speed, as a row of pixels and a number. Left and right arrows move it.
+// The speed, as a row of pixels and a number, tucked under the odometer in the corner where the sky is clean.
+// Left and right arrows move it. It used to sit down by the water and the river's boats kept sailing through it.
 export const drawSpeed = (ctx: CanvasRenderingContext2D, kmh: number) => {
-  drawTextShadowed(ctx, `${kmh.toFixed(1)} KM/H`, 5, H - 20, INK);
+  drawTextShadowed(ctx, `${kmh.toFixed(1)} KM/H`, 5, 14, INK);
   const steps = 12;
   const filled = Math.round(((Math.min(SPEED_MAX, Math.max(SPEED_MIN, kmh)) - SPEED_MIN) / (SPEED_MAX - SPEED_MIN)) * steps);
-  rect(ctx, 5, H - 11, steps * 4, 4, 'rgba(10, 16, 24, 0.65)');
+  rect(ctx, 5, 23, steps * 4 + 2, 5, 'rgba(10, 16, 24, 0.8)');
   for (let i = 0; i < steps; i++) {
     if (i >= filled) continue;
-    rect(ctx, 6 + i * 4, H - 10, 3, 2, i < steps * 0.7 ? EDGE : LIT);
+    rect(ctx, 6 + i * 4, 24, 3, 3, i < steps * 0.7 ? EDGE : LIT);
   }
 };
 
@@ -64,18 +96,30 @@ const panel = (ctx: CanvasRenderingContext2D, w: number, h: number) => {
 
 // --------------------------------------------------------------------------------------------- the menu
 
-// Where to start. Up and down choose, and the chosen one gets an arrow and a colour.
+// Where to start. Up and down choose, and the chosen one gets an arrow and a colour. As little of the
+// picture covered as will hold four names and one instruction.
+const MENU_W = 116;
+const menuTop = (n: number) => Math.round((H - (32 + n * 10)) / 2) - 8;
+
+// Which row of the menu a tap landed on, or -1.
+export const menuRowAt = (y: number, n: number) => {
+  const i = Math.floor((y - (menuTop(n) + 5)) / 10);
+  return i >= 0 && i < n ? i : -1;
+};
+
 export const drawMenu = (ctx: CanvasRenderingContext2D, places: readonly string[], chosen: number) => {
-  const { x, y } = panel(ctx, 168, 96);
-  drawTextCentred(ctx, 'PELICAN ON A BIKE', W / 2, y + 9, INK);
-  drawTextCentred(ctx, 'WEST BANK OF THE VISTULA', W / 2, y + 20, DIM);
+  const w = MENU_W;
+  const h = 32 + places.length * 10;
+  const x = Math.round((W - w) / 2);
+  const y = menuTop(places.length);
+  framed(ctx, x, y, w, h);
   places.forEach((place, i) => {
-    const at = y + 36 + i * 11;
+    const at = y + 8 + i * 10;
     const on = i === chosen;
-    drawText(ctx, on ? '>' : ' ', x + 22, at, on ? LIT : DIM);
-    drawText(ctx, place, x + 32, at, on ? LIT : DIM);
+    drawText(ctx, on ? '>' : ' ', x + 13, at, on ? LIT : DIM);
+    drawText(ctx, place, x + 23, at, on ? LIT : DIM);
   });
-  drawTextCentred(ctx, 'ENTER TO RIDE', W / 2, y + 36 + places.length * 11 + 6, INK);
+  drawTextCentred(ctx, 'ENTER TO RIDE', W / 2, y + h - 13, INK);
 };
 
 // --------------------------------------------------------------------------------------------- the card
@@ -94,10 +138,10 @@ const button = (ctx: CanvasRenderingContext2D, x: number, y: number, label: stri
 };
 
 export const drawEnd = (ctx: CanvasRenderingContext2D, km: number) => {
-  const { y } = panel(ctx, 176, 66);
-  drawTextCentred(ctx, 'END OF THE PROMENADE', W / 2, y + 10, INK);
-  drawTextCentred(ctx, `YOU RODE ${km.toFixed(2)} KM`, W / 2, y + 26, LIT);
-  return button(ctx, W / 2, y + 42, 'RIDE AGAIN');
+  const { y } = panel(ctx, 124, 58);
+  drawTextCentred(ctx, 'OUT OF FEATHERS', W / 2, y + 8, INK);
+  drawTextCentred(ctx, `YOU RODE ${km.toFixed(2)} KM`, W / 2, y + 21, LIT);
+  return button(ctx, W / 2, y + 34, 'RIDE AGAIN');
 };
 
 export type Spot = { x: number; y: number; w: number; h: number };
