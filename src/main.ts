@@ -16,9 +16,9 @@ css.textContent = `
   body { display: grid; place-items: center; font-family: ui-monospace, Menlo, monospace; }
   #app { position: relative; }
   canvas { display: block; image-rendering: pixelated; touch-action: none; }
-  .caption { position: absolute; left: 0; bottom: -1.5rem; width: 100%; text-align: center;
-    color: #79879a; font-size: 0.72rem; }
-  .caption b { color: #b6c4d2; font-weight: 600; }
+  .caption { position: absolute; left: 0.7rem; bottom: 0.5rem; color: #e8eef2; font-size: 0.72rem;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8); }
+  .caption b { color: #fff; font-weight: 600; }
   .card { position: absolute; inset: 0; display: grid; place-content: center; gap: 0.7rem;
     text-align: center; background: rgba(8, 13, 19, 0.74); color: #eef4f8; font-size: 0.85rem; }
   .card[hidden] { display: none; }
@@ -192,8 +192,8 @@ const frame = (now: number) => {
 
   const left = Math.max(0, RUN_SECONDS - ride.time);
   caption.innerHTML = ride.over
-    ? 'day 5 · <b>pelican on a bike</b>'
-    : `<b>↑ ↓</b> to change lane · ${left.toFixed(1)} s left`;
+    ? '<b>↑ ↓</b> to ride again'
+    : `<b>↑ ↓</b> to change lane · ${left.toFixed(0)} s`;
 
   requestAnimationFrame(frame);
 };

@@ -1,5 +1,5 @@
-// Everything behind and around the road: the summer sky, the right bank of Warsaw across the water, the river
-// itself, the railing and lamps of the left bank, and the reeds in front of the camera.
+// Everything behind and around the road: the summer sky, the right (eastern) bank of Warsaw across the water,
+// the river itself, Kopernik and the railing of the left bank we are riding on, and the reeds in front.
 //
 // Each layer slides at its own speed, which is what makes a flat picture look like it has depth.
 
@@ -97,17 +97,6 @@ const tower = (ctx: CanvasRenderingContext2D, x: number, w: number, h: number, b
 };
 
 const skyline = (ctx: CanvasRenderingContext2D, x0: number) => {
-  // Centrum Nauki Kopernik, where this stretch begins: two pale drums and the low hall between them.
-  for (const drum of [0, 16]) {
-    const x = x0 + 18 + drum;
-    rect(ctx, x, HORIZON - 26, 11, 26, WHITE);
-    rect(ctx, x + 1, HORIZON - 30, 9, 4, WHITE);
-    rect(ctx, x + 3, HORIZON - 32, 5, 2, WHITE);
-    rect(ctx, x + 10, HORIZON - 26, 1, 26, HAZE);
-    for (let y = HORIZON - 24; y < HORIZON - 3; y += 4) rect(ctx, x + 1, y, 9, 2, GLASS);
-  }
-  rect(ctx, x0 + 29, HORIZON - 13, 4, 13, WHITE);
-
   // The Royal Castle and Sigismund's Column, with the island cathedral behind them.
   rect(ctx, x0 + 60, HORIZON - 15, 40, 15, STONE);
   rect(ctx, x0 + 60, HORIZON - 17, 40, 2, STONE_DARK);
@@ -143,7 +132,7 @@ const skyline = (ctx: CanvasRenderingContext2D, x0: number) => {
   rect(ctx, px + 12, HORIZON - 70, 1, 6, HAZE_DARK);
   windows(ctx, px, HORIZON - 34, 26, 34, HAZE_DARK);
 
-  // And then just more city, so the gap before the next Kopernik does not look empty.
+  // And then just more city, so the far bank does not look empty between the landmarks.
   for (let i = 0; i < 6; i++) {
     const x = x0 + 330 + i * 22;
     tower(ctx, x, 14 + (i % 3) * 4, 16 + ((i * 13) % 22), i % 2 === 0 ? HAZE : STONE);
@@ -185,6 +174,31 @@ export const drawWater = (ctx: CanvasRenderingContext2D, time: number, scroll: n
   rect(ctx, boat + 2, WATER_TOP + 9 + bob, 14, 3, '#dfe7ea');
   rect(ctx, boat + 6, WATER_TOP + 6 + bob, 2, 3, '#3f6f8f');
   rect(ctx, boat - 3, WATER_TOP + 15 + bob, 3, 1, '#bfe3f2');
+};
+
+// --------------------------------------------------------------------------------------------- our own bank
+
+// Centrum Nauki Kopernik, where this stretch begins. It is on the bank we are riding, so it is drawn over the
+// river and slides past quicker than anything across the water.
+const kopernik = (ctx: CanvasRenderingContext2D, x0: number) => {
+  const base = RAIL_TOP + 4;
+  rect(ctx, x0 - 6, base - 3, 80, 3, '#8d9299'); // the plaza in front of it
+  for (const drum of [0, 46]) {
+    const x = x0 + drum;
+    rect(ctx, x - 1, base - 36, 22, 4, WHITE);
+    rect(ctx, x + 2, base - 39, 16, 3, WHITE);
+    rect(ctx, x, base - 32, 20, 32, WHITE);
+    rect(ctx, x + 17, base - 36, 3, 36, HAZE); // the shaded side, and the drum's own shadow
+    for (let y = base - 30; y < base - 4; y += 4) rect(ctx, x + 1, y, 16, 2, GLASS);
+  }
+  rect(ctx, x0 + 20, base - 18, 26, 18, WHITE); // the low hall between them
+  rect(ctx, x0 + 20, base - 20, 26, 2, HAZE);
+  for (let x = x0 + 22; x < x0 + 44; x += 4) rect(ctx, x, base - 15, 2, 12, GLASS);
+  rect(ctx, x0 + 30, base - 8, 7, 5, '#5f6a72'); // the door
+};
+
+export const drawKopernik = (ctx: CanvasRenderingContext2D, scroll: number) => {
+  repeat(ctx, scroll * 0.9, 900, kopernik);
 };
 
 // --------------------------------------------------------------------------------------------- the left bank
@@ -229,6 +243,14 @@ export const drawPath = (ctx: CanvasRenderingContext2D, scroll: number) => {
     const x = ((dot.x - scroll) % 640 + 640) % 640 - 320;
     if (x < -2 || x > W) continue;
     rect(ctx, x, dot.y, dot.wide, 1, dot.wide === 2 ? TARMAC_DARK : '#787c83');
+  }
+
+  // Faint dashes down the middle of each gap, so there is something to move past when a lane is chosen.
+  for (const y of [147, 163]) {
+    for (let i = 0; i < 21; i++) {
+      const x = (((i * 16 - scroll) % 320) + 320) % 320 - 16;
+      rect(ctx, x, y, 9, 1, TARMAC_DARK);
+    }
   }
 };
 

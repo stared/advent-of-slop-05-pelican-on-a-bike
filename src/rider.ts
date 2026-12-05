@@ -1,56 +1,46 @@
-// The bird and its bicycle. The bicycle is drawn from lines, the bird is a little map of characters, and the
-// whole thing is about thirty pixels tall.
+// The bird and its bicycle. Built out of ovals and thick lines rather than one big map, because a pelican is
+// mostly silhouette: a round body, an S-neck, and a bill with a pouch hanging under it. Three things carry the
+// whole reading at this size — the long orange bill, the pouch sagging below it, and the black tail and wing
+// tips. Everything else is optional.
 
-import { rect, sprite } from './pixels';
+import { rect } from './pixels';
 
 const OUTLINE = '#2f2a33';
-const FEATHER = '#f4f7f8';
-const SHADE = '#c9d4da';
-const BEAK = '#f2a13c';
-const BEAK_DARK = '#c97a22';
-const POUCH = '#efb298';
+const FEATHER = '#f7fafb';
+const SHADE = '#cdd8de';
+const TIP = '#3b4048'; // the black flight feathers and tail every pelican has
+const BEAK = '#f5a83a';
+const BEAK_DARK = '#c2761d';
+const POUCH = '#f6c3a4';
+const POUCH_DARK = '#cd8d72';
 const EYE = '#241f27';
 const LEG = '#e08a3c';
-const FRAME = '#c0392b';
+const FRAME = '#d24435';
 const TYRE = '#2c2f36';
-const SPOKE = '#8e959c';
+const SPOKE = '#9aa1a8';
 
-const PELICAN = [
-  '...................oo.................',
-  '..................oooooo..............',
-  '.................owwwwwwwwo...........',
-  '.................owwwwwwwwwwo.........',
-  '.................owwewwwwwwwo.........',
-  '.................owwwwwwwwwwKKKKKK....',
-  '.................owwwwwwwwwKKKKKKKK...',
-  '..................owwwwwwKKKKKKKKKK...',
-  '...................ooowKKKKKKKKKKK....',
-  '.....oo.............oKKpppppppKK......',
-  '...oowwo............oKppppppppK.......',
-  '..owwwwwwo..........oKpppppppK........',
-  '.owwwwwwwwwo.........ooKKpppKK........',
-  'owwwwwwwwwwwwo.........oKKKKK.........',
-  'owwwwwsssswwwwo..........ooo..........',
-  'owwwwssssswwwwwo......................',
-  'owwwsssswwwwwwwwwo....................',
-  '.owwsssswwwwwwwwwwwo..................',
-  '.owwwsswwwwwwwwwwwwwo.................',
-  '..owwwwwwwwwwwwwwwwwo.................',
-  '...ooowwwwwwwwwwwwo...................',
-  '.....oooowwwwwwwwo....................',
-];
-
-const INK: Record<string, string> = {
-  o: OUTLINE,
-  w: FEATHER,
-  s: SHADE,
-  e: EYE,
-  K: BEAK_DARK,
-  k: BEAK,
-  p: POUCH,
+// A filled ellipse, row by row, so the edges stay crisp.
+const oval = (ctx: CanvasRenderingContext2D, cx: number, cy: number, rx: number, ry: number, ink: string) => {
+  for (let y = -ry; y <= ry; y++) {
+    const half = Math.round(rx * Math.sqrt(Math.max(0, 1 - (y / (ry + 0.5)) ** 2)));
+    rect(ctx, cx - half, cy + y, half * 2 + 1, 1, ink);
+  }
 };
 
-// A line of pixels, thick enough to read at this size.
+const ovalled = (
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  rx: number,
+  ry: number,
+  ink: string,
+) => {
+  oval(ctx, cx, cy, rx + 1, ry + 1, OUTLINE);
+  oval(ctx, cx, cy, rx, ry, ink);
+};
+
+// A line of pixels, thick enough to read at this size, with a dark edge so it does not dissolve into the
+// scenery behind it.
 const limb = (
   ctx: CanvasRenderingContext2D,
   x0: number,
@@ -59,12 +49,28 @@ const limb = (
   y1: number,
   ink: string,
   thick = 2,
+  edge = true,
 ) => {
   const steps = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
+  if (edge) {
+    for (let i = 0; i <= steps; i++) {
+      const t = steps === 0 ? 0 : i / steps;
+      rect(ctx, x0 + (x1 - x0) * t - 0.5, y0 + (y1 - y0) * t - 0.5, thick + 1, thick + 1, OUTLINE);
+    }
+  }
   for (let i = 0; i <= steps; i++) {
     const t = steps === 0 ? 0 : i / steps;
     rect(ctx, x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, thick, thick, ink);
   }
+};
+
+// A neck that bends: a pelican's is an S, not a stick, and the bend is most of what tells the two apart.
+const neck = (ctx: CanvasRenderingContext2D, x0: number, y0: number, x1: number, y1: number, ink: string) => {
+  const midX = x0 + (x1 - x0) * 0.45;
+  const midY = y0 + (y1 - y0) * 0.5;
+  limb(ctx, x0, y0, midX + 2, midY + 1, ink, 4);
+  limb(ctx, midX + 2, midY + 1, midX - 1, midY - 3, ink, 4);
+  limb(ctx, midX - 1, midY - 3, x1, y1, ink, 3);
 };
 
 const wheel = (ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number, spin: number) => {
@@ -72,13 +78,14 @@ const wheel = (ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number,
     for (let x = -r; x <= r; x++) {
       const d = Math.hypot(x, y);
       if (d > r + 0.4) continue;
-      rect(ctx, cx + x, cy + y, 1, 1, d > r - 1.4 ? TYRE : d < r - 2.6 ? '#0000' : SPOKE);
+      rect(ctx, cx + x, cy + y, 1, 1, d > r - 1.8 ? TYRE : d < 1.5 ? SPOKE : '#0000');
     }
   }
   for (let i = 0; i < 3; i++) {
     const a = spin + (i * Math.PI * 2) / 3;
-    limb(ctx, cx, cy, cx + Math.cos(a) * (r - 2), cy + Math.sin(a) * (r - 2), SPOKE, 1);
+    limb(ctx, cx, cy, cx + Math.cos(a) * (r - 2), cy + Math.sin(a) * (r - 2), SPOKE, 1, false);
   }
+  rect(ctx, cx - 1, cy - 1, 2, 2, OUTLINE);
 };
 
 export const drawRider = (
@@ -91,39 +98,83 @@ export const drawRider = (
 ) => {
   const y = Math.round(ground - hop);
   const bob = Math.round(Math.sin(spin * 2) * 0.5);
+  const bx = x + Math.round(tilt); // the bird shifts with the lane change, the bicycle does not
 
-  // Bicycle. Rear wheel behind, front wheel in front, crank between them.
-  wheel(ctx, x - 9, y - 7, 7, spin);
-  wheel(ctx, x + 10, y - 7, 7, spin);
-  const crank = { x: x + 1, y: y - 8 };
-  limb(ctx, x - 9, y - 7, crank.x, crank.y, FRAME); // chain stay
-  limb(ctx, crank.x, crank.y, x - 3, y - 15 + bob, FRAME); // seat tube
-  limb(ctx, x - 3, y - 15 + bob, x + 8, y - 15 + bob, FRAME); // top tube
-  limb(ctx, crank.x, crank.y, x + 8, y - 10 + bob, FRAME); // down tube
-  limb(ctx, x + 8, y - 16 + bob, x + 10, y - 7, FRAME); // fork
-  rect(ctx, x - 6, y - 17 + bob, 6, 2, OUTLINE); // saddle
-  limb(ctx, x + 8, y - 16 + bob, x + 6, y - 19 + bob, OUTLINE, 1); // bar stem
-  rect(ctx, x + 4, y - 20 + bob, 4, 1, OUTLINE); // handlebar
+  // ---------------------------------------------------------------------------------------- the bicycle
+  const rear = { x: x - 8, y: y - 6 };
+  const front = { x: x + 9, y: y - 6 };
+  const crank = { x, y: y - 7 };
+  const seat = { x: x - 4, y: y - 17 + bob };
+  const bar = { x: x + 6, y: y - 16 + bob };
 
-  // Legs, pedalling: the near one in front of the frame, the far one behind it.
+  wheel(ctx, rear.x, rear.y, 6, spin);
+  wheel(ctx, front.x, front.y, 6, spin);
+
+  limb(ctx, rear.x, rear.y, crank.x, crank.y, FRAME, 2); // chain stay
+  limb(ctx, crank.x, crank.y, seat.x, seat.y, FRAME, 2); // seat tube
+  limb(ctx, seat.x, seat.y, bar.x, bar.y, FRAME, 2); // top tube
+  limb(ctx, crank.x, crank.y, bar.x, bar.y, FRAME, 2); // down tube
+  limb(ctx, bar.x, bar.y - 1, front.x, front.y, FRAME, 2); // fork
+  rect(ctx, seat.x - 3, seat.y - 2, 6, 2, OUTLINE); // saddle
+  limb(ctx, bar.x, bar.y - 1, bar.x + 1, bar.y - 4, OUTLINE, 1, false); // stem
+  rect(ctx, bar.x - 1, bar.y - 5, 5, 1, OUTLINE); // handlebar
+
+  // ---------------------------------------------------------------------------------------- the legs
   for (const phase of [Math.PI, 0]) {
     const a = spin + phase;
     const px = crank.x + Math.cos(a) * 4;
     const py = crank.y + Math.sin(a) * 4;
     const near = phase === 0;
-    limb(ctx, x - 1, y - 14 + bob, px, py, near ? LEG : BEAK_DARK, 2);
+    limb(ctx, x - 2, y - 18 + bob, px, py, near ? LEG : BEAK_DARK, 2, near);
     rect(ctx, px - 1, py, 3, 1, near ? LEG : BEAK_DARK); // webbed foot on the pedal
   }
 
-  // Bird, leaning into the handlebars, tipped a little by the steering.
-  sprite(ctx, PELICAN, INK, x - 12 + Math.round(tilt), y - 33 + bob + Math.round(Math.abs(tilt) * -0.4));
-  rect(ctx, x - 12 + Math.round(tilt) + 21, y - 33 + bob - 1, 1, 1, BEAK); // a highlight on the beak
+  // ---------------------------------------------------------------------------------------- the bird
+  const bodyY = y - 22 + bob;
+
+  // Tail first, so the body overlaps its root: a wedge of black behind and below the body.
+  limb(ctx, bx - 8, bodyY - 3, bx - 16, bodyY + 1, TIP, 4);
+  ovalled(ctx, bx - 2, bodyY, 8, 6, FEATHER);
+  oval(ctx, bx - 3, bodyY + 2, 5, 3, SHADE);
+  limb(ctx, bx - 6, bodyY + 2, bx - 13, bodyY + 4, TIP, 2, false); // black primaries trailing
+
+  // A wing pushed forward onto the handlebars: the one thing that says "riding", not "standing".
+  limb(ctx, bx + 1, bodyY - 2, bar.x + 1, bar.y - 4, FEATHER, 3);
+  limb(ctx, bx - 3, bodyY, bx + 1, bodyY - 3, SHADE, 2, false);
+
+  // Neck, head, bill. The head sits high and forward, the bill runs on almost level with the ground.
+  const headX = bx + 9;
+  const headY = bodyY - 11;
+  neck(ctx, bx + 2, bodyY - 4, headX - 2, headY + 2, FEATHER);
+
+  // The pouch hangs under the bill and swings a little with the pedalling.
+  const swing = Math.round(Math.sin(spin * 2) * 0.8);
+  for (let i = 0; i < 14; i++) {
+    const t = i / 13;
+    const depth = Math.max(0, Math.round(7 - Math.abs(t - 0.35) * 11)); // deepest a third of the way along
+    if (depth <= 0) continue;
+    const top = headY + 3 + Math.round(t * 2) + swing;
+    rect(ctx, headX + 4 + i, top, 1, depth + 1, POUCH_DARK);
+    rect(ctx, headX + 4 + i, top, 1, depth, POUCH);
+  }
+
+  ovalled(ctx, headX, headY, 4, 4, FEATHER);
+  rect(ctx, headX - 5, headY - 3, 3, 1, SHADE); // a ruffled crest at the back of the head
+
+  // The bill: long, straight, tapering, with the little hook at the end that no other bird has.
+  for (let i = 0; i < 15; i++) {
+    const t = i / 14;
+    const thick = Math.max(1, Math.round(3 - t * 2.2));
+    rect(ctx, headX + 3 + i, headY - 2 + Math.round(t * 2), 1, thick, i > 12 ? BEAK_DARK : BEAK);
+  }
+  rect(ctx, headX + 17, headY - 1, 2, 2, BEAK_DARK); // the hook
+  rect(ctx, headX + 2, headY - 1, 1, 1, EYE);
 
   if (hop > 0.5) {
     // Feathers, when something in the lane had other ideas.
     for (let i = 0; i < 5; i++) {
       const a = spin * 3 + i * 1.3;
-      rect(ctx, x - 14 + Math.cos(a) * 6, y - 26 + Math.sin(a) * 5, 1, 1, FEATHER);
+      rect(ctx, x - 12 + Math.cos(a) * 6, y - 24 + Math.sin(a) * 5, 1, 1, FEATHER);
     }
   }
 };
