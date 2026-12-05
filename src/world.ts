@@ -55,10 +55,17 @@ const DOVE = { g: '#9aa4ad', o: '#6d7681', e: '#22262b', r: '#c9713f' };
 const INKS: Record<Kind, Record<string, string>> = { cone: CAGE, pigeon: DOVE, puddle: {}, bin: {}, hole: {}, scooter: {} };
 void INKS;
 
+// A municipal litter bin: a tapered can, a lid that overhangs it, a slot in the lid, and the light coming off
+// its left because the sun is going down in the west, which is the way we are looking.
 const bin = (ctx: CanvasRenderingContext2D, x: number, y: number, s: number) => {
-  rect(ctx, x, y - 11 * s, 9 * s, 11 * s, '#4c6b52');
-  rect(ctx, x - 1 * s, y - 13 * s, 11 * s, 2 * s, '#3d5744');
-  for (let i = 1; i < 4; i++) rect(ctx, x + i * 2 * s, y - 9 * s, s, 7 * s, '#3a5340');
+  const top = y - 11 * s;
+  rect(ctx, x + s, top, 7 * s, 11 * s, '#4a6153'); // the can, a shade narrower than its lid
+  rect(ctx, x + s, top, s, 11 * s, '#5f7a68'); // lit down the left
+  rect(ctx, x + 7 * s, top, 2 * s, 11 * s, '#3a4d42'); // and in shadow down the right
+  for (let i = 1; i < 4; i++) rect(ctx, x + (1 + i * 2) * s, top + 2 * s, s, 7 * s, '#3a4d42'); // the ribs
+  rect(ctx, x, top - 2 * s, 9 * s, 2 * s, '#33443b'); // the lid, overhanging on both sides
+  rect(ctx, x, top - 2 * s, 9 * s, s, '#546d5d'); // and catching the light along its top
+  rect(ctx, x + 3 * s, top - 3 * s, 3 * s, s, '#33443b'); // the slot
 };
 
 const scooter = (ctx: CanvasRenderingContext2D, x: number, y: number, s: number) => {

@@ -15,7 +15,9 @@ import { rect } from './pixels';
 const OUTLINE = '#2b2731';
 const FEATHER = '#f8fbfc';
 const LEG = '#9c8375'; // a pelican's legs are the same fleshy family as its pouch, but kept dark so they
-const LEG_FAR = '#6b584e'; // stay a limb and not a slab over the frame
+const LEG_FAR = '#5d4b41'; // stay a limb and not a slab over the frame
+const LEG_FAR_DARK = '#463831';
+const KNEE = '#6f5c50'; // the knee joint, a shade off the leg so the bend reads
 const FOOT = '#8a6a52';
 const FRAME = '#b0392b'; // red, but kept a shade down so the frame sits behind the bird and not in front of it
 const TYRE = '#2c2f36';
@@ -94,15 +96,15 @@ const wheel = (ctx: CanvasRenderingContext2D, ox: number, oy: number, c: { x: nu
   rect(ctx, cx - 1, cy - 1, 2, 2, METAL);
 };
 
-// One leg: a thigh from the hip down and forward to a knee that leads, then a shin back down to the pedal. The
-// bend is the whole point — a straight bar from belly to pedal reads as a plank, a bent one reads as a leg. The
-// knee is pushed forward of the line between hip and pedal by a fixed amount, so the leg is bent at every point
-// of the circle and not only at the top, which is where a straight-leg shortcut usually breaks.
-const leg = (ctx: CanvasRenderingContext2D, ox: number, oy: number, hipX: number, hipY: number, angle: number, ink: string) => {
+// One leg. A pelican's leg is short and it is almost all shin, so the picture is: a thigh thrust forward out of
+// the belly to a knee that sits well ahead of the hip, a joint at that knee, and then the shin dropping down and
+// back to the pedal. The knee is the whole of the reading — without a blob marking the bend, a thigh and a shin
+// of the same colour merge into one featureless bar, which is what every earlier version did.
+const leg = (ctx: CanvasRenderingContext2D, ox: number, oy: number, hipX: number, hipY: number, angle: number, ink: string, joint: string) => {
   const px = CRANK.x + Math.cos(angle) * 4.5;
   const py = CRANK.y + Math.sin(angle) * 4.5;
-  const kneeX = hipX + (px - hipX) * 0.5 + 3.6;
-  const kneeY = hipY + (py - hipY) * 0.45 - 0.8;
+  const kneeX = hipX + (px - hipX) * 0.55 + 5.4; // well forward of the hip, at every point of the circle
+  const kneeY = hipY + (py - hipY) * 0.32; // and high, so the thigh runs out ahead rather than down
   const run = (ax: number, ay: number, bx: number, by: number, w: number) => {
     const steps = Math.ceil(Math.hypot(bx - ax, by - ay) * 2) + 1;
     for (let i = 0; i <= steps; i++) {
@@ -111,8 +113,9 @@ const leg = (ctx: CanvasRenderingContext2D, ox: number, oy: number, hipX: number
     }
   };
   bar(ctx, ox, oy, CRANK.x, CRANK.y, px, py, METAL); // the crank arm, out to the pedal
-  rect(ctx, ox + Math.round(px) - 1, oy + Math.round(py) + 1, 4, 1, TYRE); // the pedal
-  run(hipX, hipY, kneeX, kneeY, 3); // the thigh, thicker: it is the meat of the leg
+  rect(ctx, ox + Math.round(px) - 1, oy + Math.round(py) + 1, 4, 1, TYRE); // the pedal, under the foot
+  run(hipX, hipY, kneeX, kneeY, 3); // the thigh
+  rect(ctx, ox + Math.round(kneeX) - 1, oy + Math.round(kneeY) - 1, 3, 3, joint); // the knee, so the bend shows
   run(kneeX, kneeY, px, py, 2); // the shin
   const fx = ox + Math.round(px) - 1;
   const fy = oy + Math.round(py);
@@ -144,7 +147,7 @@ export const drawRider = (
 
   wheel(ctx, ox, oy, REAR, spin);
   wheel(ctx, ox, oy, FRONT, spin);
-  leg(ctx, ox, oy, 12, 18, spin + Math.PI, LEG_FAR); // the far leg, behind the frame
+  leg(ctx, ox, oy, 11, 19, spin + Math.PI, LEG_FAR, LEG_FAR_DARK); // the far leg, behind the frame
   bar(ctx, ox, oy, SEAT.x, SEAT.y, CRANK.x, CRANK.y, FRAME); // seat tube
   bar(ctx, ox, oy, SEAT.x, SEAT.y + 1, BAR.x, BAR.y, FRAME); // top tube
   bar(ctx, ox, oy, CRANK.x, CRANK.y, BAR.x, BAR.y + 1, FRAME); // down tube
@@ -159,7 +162,7 @@ export const drawRider = (
   rect(ctx, ox + 8, oy + 20, 9, 2, TYRE); // the saddle, in front of the bird's belly
   rect(ctx, ox + 24, oy + 19, 6, 2, TYRE); // the handlebars
   rect(ctx, ox + 26, oy + 21, 2, 2, METAL); // the stem
-  leg(ctx, ox, oy, 14, 18, spin, LEG); // the near leg, in front of everything
+  leg(ctx, ox, oy, 15, 19, spin, LEG, KNEE); // the near leg, in front of everything
 
   // A ruffle of feathers where the bird has just bumped something.
   if (hop > 0.5) {

@@ -65,15 +65,20 @@ export const drawSpeed = (ctx: CanvasRenderingContext2D, kmh: number) => {
   drawTextShadowed(ctx, `${kmh.toFixed(1)} KM/H`, 5, 14, INK);
   const steps = 12;
   const filled = Math.round(((Math.min(SPEED_MAX, Math.max(SPEED_MIN, kmh)) - SPEED_MIN) / (SPEED_MAX - SPEED_MIN)) * steps);
-  rect(ctx, 5, 23, steps * 4 + 2, 5, 'rgba(10, 16, 24, 0.8)');
+  rect(ctx, 5, 23, steps * 4 + 2, 5, 'rgba(10, 16, 24, 0.5)');
   for (let i = 0; i < steps; i++) {
     if (i >= filled) continue;
     rect(ctx, 6 + i * 4, 24, 3, 3, i < steps * 0.7 ? EDGE : LIT);
   }
 };
 
+// The controls, in the corner over the water. It needs a backing of its own: the river's boats sail straight
+// through that corner and white letters on a white hull are nothing at all.
 export const drawHint = (ctx: CanvasRenderingContext2D, text: string) => {
-  drawTextShadowed(ctx, text, W - textWidth(text) - 5, H - 11, DIM);
+  const wide = textWidth(text);
+  const x = W - wide - 5;
+  rect(ctx, x - 3, H - 14, wide + 6, 11, 'rgba(8, 14, 22, 0.4)');
+  drawText(ctx, text, x, H - 11, DIM);
 };
 
 // --------------------------------------------------------------------------------------------- the panels

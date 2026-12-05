@@ -18,22 +18,22 @@ export const BIRD = [
     '............................................',
     '............................................',
     '............................................',
-    '.....................www....................',
-    '....................wwwwww..................',
-    '.................wwwwewbbbbbbbbbbbb.........',
-    '.................wwwwwwbbbbbbbbbbbbbbB.......',
-    '.................wwwwwwwppppppppppp.........',
-    '................wwwwwwwpppppppppppP.........',
-    '...............wwwwwwwpppppppppP............',
-    '..........wwwwwwwwwwww......................',
-    '.........wwwwgggggggw.......................',
-    '........wwwgggggggggw.......................',
-    '........wwgggggggggww.......................',
-    '......kkkggggggggwwww.......................',
-    '.....kkkkgggggggwwww........................',
-    '....kkkkwwwwwwwwww..........................',
-    '...........wwwwwww..........................',
-    '.............wwww...........................',
+    '......................wwwwww................',
+    '.....................wwwwewww...............',
+    '....................wwwwwwwwwbbbbbbbbbbb....',
+    '...................wwwwwwwwwbbbbbbbbbbbB....',
+    '...................wwwwwwwwppppppppp........',
+    '..................wwwwwwwwppppppppp.........',
+    '...............wwwwwwwwww.ppppppp...........',
+    '............wwwwwwwwwwwww..PPPP.............',
+    '.......kkkwwwwwwwwwwwwwww...................',
+    '.....kkkkkwwGGGGGGGGGwww....................',
+    '....kkkkwwwggggggggggwww....................',
+    '.....kkwwwggggggggggwww.....................',
+    '.......wwwgggggggggsss......................',
+    '.......wwwwggggggssss.......................',
+    '.........wwwwwwwwww.........................',
+    '...........wwwwww...........................',
     '............................................',
     '............................................',
     '............................................',
@@ -44,6 +44,7 @@ export const BIRD_INK: Record<string, string> = {
   w: '#f8fbfc', // white feather
   s: '#b9c8d2', // the shade along the belly
   g: '#8fa3b1', // the folded wing
+  G: '#6f8494', // the wing's leading edge, where it folds over
   k: '#343a42', // the black tail
   b: '#f0a132', // the bill
   B: '#bb7318', // the bill, darker at the hook

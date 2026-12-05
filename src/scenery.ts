@@ -84,33 +84,65 @@ const cloud = (ctx: CanvasRenderingContext2D, x: number, y: number) => {
 
 // ---------------------------------------------------------------------------------------------------- our bank
 
-// The strip of grass between the promenade and everything behind it: trees, lamps, and the odd bench.
-const treeLine = (ctx: CanvasRenderingContext2D, x0: number) => {
-  for (let i = 0; i < 5; i++) {
-    const x = x0 + 14 + i * 34;
-    bump(ctx, x, PATH_TOP - 1, 18, 12 + (i % 3) * 2, GREEN_DARK);
-    bump(ctx, x - 1, PATH_TOP - 2, 12, 9 + (i % 3) * 2, GREEN);
-    rect(ctx, x - 1, PATH_TOP - 5, 2, 5, '#4a3a2a');
-  }
-  for (let i = 0; i < 3; i++) {
-    const x = x0 + 30 + i * 62;
-    rect(ctx, x, PATH_TOP - 20, 1, 20, '#3b4046'); // a lamp post
-    rect(ctx, x - 2, PATH_TOP - 22, 5, 2, '#3b4046');
-    rect(ctx, x - 2, PATH_TOP - 24, 5, 2, '#f6e6a8');
-  }
-  for (let i = 0; i < 2; i++) {
-    const x = x0 + 54 + i * 96;
-    rect(ctx, x, PATH_TOP - 6, 12, 2, '#7a5a3c'); // a bench, seen from behind
-    rect(ctx, x, PATH_TOP - 10, 12, 3, '#8a6844');
-    rect(ctx, x + 1, PATH_TOP - 4, 1, 4, '#4a3a2a');
-    rect(ctx, x + 10, PATH_TOP - 4, 1, 4, '#4a3a2a');
-  }
+// The strip of grass between the promenade and everything behind it.
+//
+// It used to be five identical trees on a fixed grid, evenly spaced and all standing on one baseline, which is
+// why it read as a pattern printed on a wall instead of as planting. The fix is depth: every tree is laid down
+// once, at its own spot, and where it stands in the strip decides how big it is and how hazed it is, so the
+// ones at the back are small and pale and sit high up the strip while the near ones crowd the path and overlap
+// them. Drawn back to front, which is all that is needed for the overlap to read.
+
+const BANK = 340; // one pass of the planting
+
+const planting = ((): { world: number; depth: number; tall: boolean }[] => {
+  const roll = seeded(4242);
+  const out = Array.from({ length: 11 }, () => ({ world: roll() * BANK, depth: roll(), tall: roll() < 0.35 }));
+  return out.sort((a, b) => a.depth - b.depth);
+})();
+
+const tree = (ctx: CanvasRenderingContext2D, x: number, t: number, tall: boolean) => {
+  const base = PATH_TOP - 1 - Math.round((1 - t) * 6); // the further back, the higher up the strip
+  const size = 0.55 + t * 0.75;
+  const height = Math.round((10 + (tall ? 6 : 0)) * size);
+  const width = Math.round((16 + (tall ? 2 : 0)) * size);
+  const air = mix(GREEN_DARK, HAZE, (1 - t) * 0.45); // and the paler the further back
+  rect(ctx, x, base - Math.round(4 * size), 1, Math.round(4 * size), mix('#4a3a2a', HAZE, (1 - t) * 0.4)); // trunk
+  bump(ctx, x, base - Math.round(3 * size), width, height, air);
+  bump(ctx, x - 1, base - Math.round(3 * size), Math.round(width * 0.65), Math.round(height * 0.7), mix(GREEN, HAZE, (1 - t) * 0.35));
 };
 
 export const drawBank = (ctx: CanvasRenderingContext2D, scroll: number) => {
   rect(ctx, 0, VIEW_GROUND + 4, W, PATH_TOP - VIEW_GROUND - 4, GRASS);
   rect(ctx, 0, VIEW_GROUND + 4, W, 1, mix(GRASS, '#ffffff', 0.22));
-  repeat(ctx, scroll * 0.6, 170, treeLine);
+  for (const plant of planting) {
+    const at = ((((plant.world - scroll * 0.6) % BANK) + BANK) % BANK) - 60;
+    if (at < -24 || at > W + 24) continue;
+    tree(ctx, at, plant.depth, plant.tall);
+  }
+
+  // Lamps and benches stand on the line beside the path, all of them at one depth, because that is where they
+  // are: a row of street furniture with the grass behind it. They are on their own slower repeat so they do not
+  // march in step with the trees.
+  repeat(ctx, scroll * 0.66, 96, (c, x) => {
+    const post = x + 40;
+    rect(c, post, PATH_TOP - 20, 1, 20, '#3b4046');
+    rect(c, post - 2, PATH_TOP - 22, 5, 2, '#3b4046');
+    rect(c, post - 2, PATH_TOP - 24, 5, 2, '#f6e6a8');
+  });
+  repeat(ctx, scroll * 0.66, 173, (c, x) => {
+    const seat = x + 118;
+    rect(c, seat, PATH_TOP - 6, 12, 2, '#7a5a3c');
+    rect(c, seat, PATH_TOP - 10, 12, 3, '#8a6844');
+    rect(c, seat + 1, PATH_TOP - 4, 1, 4, '#4a3a2a');
+    rect(c, seat + 10, PATH_TOP - 4, 1, 4, '#4a3a2a');
+  });
+
+  // A low hedge along the far kerb, uneven, so the grass meets the stone with something soft instead of a rule.
+  const hedge = seeded(909);
+  for (let x = -(((scroll * 0.62) % 9) + 9); x < W + 9; x += 9) {
+    const r = hedge();
+    bump(ctx, x, PATH_TOP - 1, 10, 2 + Math.round(r * 3), mix(GREEN_DARK, HAZE, 0.15));
+  }
 };
 
 // ---------------------------------------------------------------------------------------------------- the path
@@ -233,16 +265,25 @@ export const drawWater = (ctx: CanvasRenderingContext2D, time: number, scroll: n
 
 // ---------------------------------------------------------------------------------------------------- in front of the camera
 
-// Reeds at the very bottom of the picture, in the water, nearest of everything.
+// Reeds at the very bottom of the picture, in the water, nearest of everything. They come in clumps: one blade
+// on its own is a speck of noise, five together are a reed bed, and the bed is what frames the bottom of the
+// shot without covering the river.
 export const drawReeds = (ctx: CanvasRenderingContext2D, scroll: number, time: number) => {
   const roll = seeded(31);
-  const tufts = Array.from({ length: 22 }, () => ({ x: roll() * 400, tall: 4 + roll() * 7 }));
+  const beds = Array.from({ length: 9 }, () => ({
+    x: roll() * 400,
+    blades: 5 + Math.floor(roll() * 5),
+    tall: 6 + roll() * 7,
+    phase: roll() * 6,
+  }));
   repeat(ctx, scroll * 1.5, 400, (c, base) => {
-    for (const tuft of tufts) {
-      const sway = Math.round(Math.sin(time * 2 + tuft.x));
-      for (let i = 0; i < 2; i++) {
-        const x = base + tuft.x + i * 2;
-        rect(c, x + sway, H - tuft.tall, 1, tuft.tall, i === 1 ? GREEN : GREEN_DARK);
+    for (const bed of beds) {
+      const sway = Math.round(Math.sin(time * 2 + bed.phase));
+      for (let i = 0; i < bed.blades; i++) {
+        const lean = i - bed.blades / 2;
+        const tall = bed.tall - Math.abs(lean) * 0.9; // the middle blades are the tallest, so the clump is a fan
+        const x = base + bed.x + i * 2;
+        rect(c, x + sway + Math.round(lean * 0.4), H - tall, 1, tall, i % 2 === 0 ? GREEN : GREEN_DARK);
       }
     }
   });
