@@ -152,59 +152,21 @@ export const drawMenu = (ctx: CanvasRenderingContext2D, places: readonly string[
 };
 
 // The four arrows, in a row in the corner, always there and never labelled. Each is a four-row tapering head
-// and a short shaft, so the silhouette is a triangle on a stem and not a cross. They carry a pixel of dark
-// outline all round them, because the corner of the picture is full of reeds and a pale arrow lost among them
-// stops being an arrow.
+// and a short shaft, so the silhouette is a triangle on a stem and not a cross. Translucent grey, one pixel of
+// air between them, and nothing drawn behind: they are a hint, not a panel.
 const ARROW_UP = ['...#...', '..###..', '.#####.', '#######', '...#...', '...#...', '...#...'];
 const ARROW_DOWN = ['...#...', '...#...', '...#...', '#######', '.#####.', '..###..', '...#...'];
 const ARROW_LEFT = ['...#...', '..##...', '.###...', '#######', '.###...', '..##...', '...#...'];
 const ARROW_RIGHT = ['...#...', '...##..', '...###.', '#######', '...###.', '...##..', '...#...'];
-const ARROW_INK: Record<string, string> = { '#': '#eef4f8' };
-const ARROW_EDGE: Record<string, string> = { '#': 'rgba(9, 15, 23, 0.9)' };
-const ARROW_STEP = 9;
+const ARROW_INK: Record<string, string> = { '#': 'rgba(222, 231, 238, 0.62)' };
 const ARROW_W = 7;
-
-// The same rows with a ring of empty-but-touching cells marked, one pixel wider and taller than the arrow.
-const ringed = (rows: string[]): string[] => {
-  const h = rows.length;
-  const w = rows.reduce((widest, row) => Math.max(widest, row.length), 0);
-  const ink = (r: number, c: number) => {
-    const row = rows[r];
-    return row !== undefined && c >= 0 && c < row.length && row[c] === '#';
-  };
-  const out: string[] = [];
-  for (let j = -1; j <= h; j++) {
-    let line = '';
-    for (let i = -1; i <= w; i++) {
-      if (ink(j, i)) {
-        line += '.';
-        continue;
-      }
-      let touches = false;
-      for (let dj = -1; dj <= 1 && !touches; dj++) {
-        for (let di = -1; di <= 1; di++) {
-          if (ink(j + dj, i + di)) {
-            touches = true;
-            break;
-          }
-        }
-      }
-      line += touches ? '#' : '.';
-    }
-    out.push(line);
-  }
-  return out;
-};
+const ARROW_STEP = ARROW_W + 1;
 
 export const drawKeys = (ctx: CanvasRenderingContext2D) => {
   const arrows = [ARROW_UP, ARROW_DOWN, ARROW_LEFT, ARROW_RIGHT];
-  const left = W - 6 - ((arrows.length - 1) * ARROW_STEP + ARROW_W);
-  const top = H - 11;
-  arrows.forEach((arrow, i) => {
-    const x = left + i * ARROW_STEP;
-    sprite(ctx, ringed(arrow), ARROW_EDGE, x - 1, top - 1);
-    sprite(ctx, arrow, ARROW_INK, x, top);
-  });
+  const left = W - 5 - ((arrows.length - 1) * ARROW_STEP + ARROW_W);
+  const top = H - 10;
+  arrows.forEach((arrow, i) => sprite(ctx, arrow, ARROW_INK, left + i * ARROW_STEP, top));
 };
 
 // --------------------------------------------------------------------------------------------- the card
