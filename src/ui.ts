@@ -151,24 +151,60 @@ export const drawMenu = (ctx: CanvasRenderingContext2D, places: readonly string[
   drawTextCentred(ctx, 'ENTER TO RIDE', W / 2, y + MENU_H - 12, INK);
 };
 
-// The four arrows, in a row in the corner, always there and never labelled: a filled head and a shaft each, so
-// they read as arrows and not as crosses. Two for the lanes, then two for the lever. Whoever wants to know what
-// they do finds out by pressing one.
-const ARROW_UP = ['..#..', '.###.', '..#..', '..#..', '..#..'];
-const ARROW_DOWN = ['..#..', '..#..', '..#..', '.###.', '..#..'];
-const ARROW_LEFT = ['.....', '.#...', '#####', '.#...', '.....'];
-const ARROW_RIGHT = ['.....', '...#.', '#####', '...#.', '.....'];
-const ARROW_INK: Record<string, string> = { '#': '#d8e2ea' };
-const ARROW_STEP = 7;
-const ARROW_W = 5;
+// The four arrows, in a row in the corner, always there and never labelled. Each is a four-row tapering head
+// and a short shaft, so the silhouette is a triangle on a stem and not a cross. They carry a pixel of dark
+// outline all round them, because the corner of the picture is full of reeds and a pale arrow lost among them
+// stops being an arrow.
+const ARROW_UP = ['...#...', '..###..', '.#####.', '#######', '...#...', '...#...', '...#...'];
+const ARROW_DOWN = ['...#...', '...#...', '...#...', '#######', '.#####.', '..###..', '...#...'];
+const ARROW_LEFT = ['...#...', '..##...', '.###...', '#######', '.###...', '..##...', '...#...'];
+const ARROW_RIGHT = ['...#...', '...##..', '...###.', '#######', '...###.', '...##..', '...#...'];
+const ARROW_INK: Record<string, string> = { '#': '#eef4f8' };
+const ARROW_EDGE: Record<string, string> = { '#': 'rgba(9, 15, 23, 0.9)' };
+const ARROW_STEP = 9;
+const ARROW_W = 7;
+
+// The same rows with a ring of empty-but-touching cells marked, one pixel wider and taller than the arrow.
+const ringed = (rows: string[]): string[] => {
+  const h = rows.length;
+  const w = rows.reduce((widest, row) => Math.max(widest, row.length), 0);
+  const ink = (r: number, c: number) => {
+    const row = rows[r];
+    return row !== undefined && c >= 0 && c < row.length && row[c] === '#';
+  };
+  const out: string[] = [];
+  for (let j = -1; j <= h; j++) {
+    let line = '';
+    for (let i = -1; i <= w; i++) {
+      if (ink(j, i)) {
+        line += '.';
+        continue;
+      }
+      let touches = false;
+      for (let dj = -1; dj <= 1 && !touches; dj++) {
+        for (let di = -1; di <= 1; di++) {
+          if (ink(j + dj, i + di)) {
+            touches = true;
+            break;
+          }
+        }
+      }
+      line += touches ? '#' : '.';
+    }
+    out.push(line);
+  }
+  return out;
+};
 
 export const drawKeys = (ctx: CanvasRenderingContext2D) => {
   const arrows = [ARROW_UP, ARROW_DOWN, ARROW_LEFT, ARROW_RIGHT];
-  const left = W - 5 - ((arrows.length - 1) * ARROW_STEP + ARROW_W);
-  const top = H - 8;
-  // a plate, because the corner over the water is full of reeds and an arrow lost among them reads as nothing
-  rect(ctx, left - 3, top - 2, (arrows.length - 1) * ARROW_STEP + ARROW_W + 6, 9, '#0b1017');
-  arrows.forEach((arrow, i) => sprite(ctx, arrow, ARROW_INK, left + i * ARROW_STEP, top));
+  const left = W - 6 - ((arrows.length - 1) * ARROW_STEP + ARROW_W);
+  const top = H - 11;
+  arrows.forEach((arrow, i) => {
+    const x = left + i * ARROW_STEP;
+    sprite(ctx, ringed(arrow), ARROW_EDGE, x - 1, top - 1);
+    sprite(ctx, arrow, ARROW_INK, x, top);
+  });
 };
 
 // --------------------------------------------------------------------------------------------- the card
