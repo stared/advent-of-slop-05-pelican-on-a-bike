@@ -3,11 +3,12 @@
 // src/ui.ts and src/font.ts.
 
 import { H, W } from './pixels';
+import { drawTextShadowed } from './font';
 import { DAMP_TOP, LANES, PATH_TOP, drawBank, drawPath, drawReeds, drawSky, drawWater } from './scenery';
-import { drawHorizon, drawMiddle, drawView } from './city';
+import { drawHorizon, drawLandmarks, drawMiddle, drawView } from './city';
 import { drawRider } from './rider';
-import { SPEED, STAGES, Track, drawThing } from './world';
-import { SPEED_MAX, SPEED_MIN, drawEnd, drawHearts, drawHint, drawHud, drawMenu, drawSpeed, menuRowAt, spotAt } from './ui';
+import { KIND_WORD, SPEED, STAGES, Track, drawThing } from './world';
+import { SPEED_MAX, SPEED_MIN, drawCoins, drawEnd, drawHearts, drawHud, drawMenu, drawSignpost, drawSpeed, menuDotAt, menuGoAt, spotAt } from './ui';
 import type { Spot } from './ui';
 
 const RIDER_X = 84;
@@ -15,7 +16,9 @@ const M_PER_PX = 0.05; // how much of the real promenade one pixel of the pictur
 const KMH_AT_ONE = 18; // what the lever reads at its middle: an unhurried ride along a bulwar
 const LANE_TIME = 0.34; // seconds to slide from one lane to the next: a glide, not a jolt
 const STEP_KMH = 1;
-const LIVES = 3;
+const LIVES = 3; // feathers to start with
+const MAX_LIVES = 5; // and how many a purse of coins can buy
+const COINS_PER_FEATHER = 100;
 
 const app = document.querySelector<HTMLElement>('#app');
 if (app === null) throw new Error('Missing #app in index.html');
@@ -70,6 +73,19 @@ const ride = {
   lean: 0,
   lives: LIVES,
   flash: 0,
+  coins: 0,
+  collected: 0,
+  bumps: 0,
+  cause: '',
+};
+
+// Words that float up off the picture when something happens: a coin taken, a bump felt, a feather bought.
+// They are the difference between "the run ended" and "the run ended because of that pothole".
+type Pop = { text: string; x: number; y: number; t: number; ink: string };
+const pops: Pop[] = [];
+const pop = (text: string, x: number, y: number, ink: string) => {
+  pops.push({ text, x, y, t: 1, ink });
+  if (pops.length > 6) pops.shift();
 };
 
 const kmNow = () => ((ride.distance - ride.from) * M_PER_PX) / 1000;
@@ -88,6 +104,11 @@ const start = () => {
   ride.lean = 0;
   ride.lives = LIVES;
   ride.flash = 0;
+  ride.coins = 0;
+  ride.collected = 0;
+  ride.bumps = 0;
+  ride.cause = '';
+  pops.length = 0;
   track.reset(ride.from);
   ride.phase = 'riding';
 };
@@ -119,12 +140,32 @@ const advance = (dt: number) => {
   ride.flash = Math.max(0, ride.flash - dt);
   track.update(ride.distance + W + 40);
 
-  // A bump costs a heart, not the ride. Three of them, and then the card.
+  // Coins are taken, not dodged: a hundred of them buy a feather back, up to five. A bump costs a feather,
+  // and the card at the end says which one took the last.
   for (const thing of track.things) {
     if (thing.bumped || thing.lane !== ride.lane) continue;
     if (Math.abs(thing.x - ride.distance - RIDER_X) > 7) continue;
     thing.bumped = true;
+    if (thing.kind === 'coin') {
+      ride.coins += 1;
+      ride.collected += 1;
+      ride.hop = 2;
+      pop('+1', RIDER_X + 20, ride.y - 30, '#f6d894');
+      if (ride.coins >= COINS_PER_FEATHER) {
+        if (ride.lives < MAX_LIVES) {
+          ride.coins -= COINS_PER_FEATHER;
+          ride.lives += 1;
+          pop('EXTRA FEATHER!', W / 2 - 30, 44, '#ff9384');
+        } else {
+          ride.coins = COINS_PER_FEATHER; // five feathers is five: the purse waits
+        }
+      }
+      continue;
+    }
     ride.hop = 5;
+    ride.bumps += 1;
+    ride.cause = KIND_WORD[thing.kind] ?? 'A BUMP';
+    pop('BUMP!', RIDER_X - 6, ride.y - 48, '#ff9384');
     if (!FREE) ride.lives -= 1;
     ride.flash = 0.6;
     if (ride.lives <= 0) ride.phase = 'over';
@@ -165,11 +206,9 @@ let endSpot: Spot | null = null;
 canvas.addEventListener('pointerdown', (event) => {
   const spot = at(event);
   if (ride.phase === 'menu') {
-    const row = menuRowAt(spot.y, STAGES.length);
-    if (row >= 0) {
-      ride.chosen = row;
-      start();
-    }
+    const dot = menuDotAt(spot.x, spot.y, STAGES.length);
+    if (dot >= 0) ride.chosen = dot;
+    else if (menuGoAt(spot.y)) start();
     return;
   }
   if (ride.phase === 'over') {
@@ -230,6 +269,7 @@ const frame = (now: number) => {
   drawSky(ctx, now / 1000, ride.distance);
   drawHorizon(ctx, ride.distance);
   drawMiddle(ctx, ride.distance);
+  const passing = drawLandmarks(ctx, ride.distance);
   drawView(ctx, ride.distance);
   drawBank(ctx, ride.distance);
   drawPath(ctx, ride.distance);
@@ -240,15 +280,29 @@ const frame = (now: number) => {
   drawWater(ctx, now / 1000, ride.distance);
   drawReeds(ctx, ride.distance, now / 1000);
 
+  for (let i = pops.length - 1; i >= 0; i--) {
+    const p = pops[i];
+    if (p === undefined) continue;
+    p.t -= dt * 1.1;
+    p.y -= dt * 9;
+    if (p.t <= 0) pops.splice(i, 1);
+    else drawTextShadowed(ctx, p.text, Math.round(p.x), Math.round(p.y), p.ink);
+  }
+
   if (ride.phase === 'riding') {
     drawHud(ctx, kmNow());
-    drawHearts(ctx, ride.lives, LIVES, ride.flash);
+    drawHearts(ctx, ride.lives, Math.max(LIVES, ride.lives), ride.flash);
+    drawCoins(ctx, ride.coins);
     drawSpeed(ctx, ride.kmh);
-    drawHint(ctx, '↑↓ LANE  ←→ SPEED');
+    if (passing !== null) drawSignpost(ctx, passing.name, passing.near);
   } else if (ride.phase === 'menu') {
     drawMenu(ctx, STAGES.map((stage) => stage.name), ride.chosen);
   } else {
-    endSpot = drawEnd(ctx, kmNow());
+    endSpot = drawEnd(ctx, kmNow(), {
+      cause: `THE LAST BUMP WAS ${ride.cause || 'A BUMP'}`,
+      bumps: ride.bumps,
+      coins: ride.collected,
+    });
   }
 
   requestAnimationFrame(frame);

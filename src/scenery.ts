@@ -64,10 +64,10 @@ export const drawSky = (ctx: CanvasRenderingContext2D, time: number, scroll: num
     rect(ctx, 0, y, W, 1, t < 0.6 ? mix(SKY_TOP, SKY_MID, (t / 0.6) ** 1.2) : mix(SKY_MID, SKY_LOW, ((t - 0.6) / 0.4) ** 1.5));
   }
 
-  // The sun, low over the old town, because that is the way west.
-  disc(ctx, 40, 29, 11, mix(SUN, SKY_LOW, 0.8));
-  disc(ctx, 40, 29, 8, mix(SUN, SKY_LOW, 0.45));
-  disc(ctx, 40, 29, 6, SUN);
+  // The sun, low over the far bank, and off to one side of the corner where the numbers are.
+  disc(ctx, 152, 29, 11, mix(SUN, SKY_LOW, 0.8));
+  disc(ctx, 152, 29, 8, mix(SUN, SKY_LOW, 0.45));
+  disc(ctx, 152, 29, 6, SUN);
 
   repeat(ctx, scroll * 0.04 - time * 1.2, 190, (c, x) => {
     cloud(c, x + 96, 11);

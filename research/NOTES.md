@@ -22,20 +22,27 @@ read `?` — those are far enough from the reach of the river in this stretch th
 The renders settle it by eye: `img/west-bank-osm.png` and `img/west-bank-sat.png` show the promenade, the trees
 and Centrum Nauki Kopernik on one side of the water; `img/east-bank-sat.png` shows the other.
 
-## The four names on the start menu
+## The names on the start menu
 
-Each is a real place on the left bank, and each is in the data rather than in memory.
+Seven of them, all on the left bank and all in the data rather than in memory, spaced by how far apart they
+really are along the water. `research/spots.py` is the list: it walks every named element in
+`data/landmarks.json` and `data/west-bank-paths.json`, works out its centre, and prints the ones on the west
+bank in the reach the ride covers, from south to north, with the distance along the river's centreline.
 
-| menu name | what it is | where the evidence is |
+| menu name | what it is | latitude |
 |---|---|---|
-| KOPERNIK | Centrum Nauki Kopernik, the science centre, 52.24185 21.02864 | `data/landmarks.json`, row in `landmarks.md`, drawn in `src/city.ts` as `kopernik()` |
-| CUBRA SQUARE | Skwer Kapitana Stanisława Skibniewskiego "Cubryny", 532 m of it on the west bank | `data/west-bank-paths.json`, row in `paths.md` |
-| PATTON BULWAR | Bulwar generała George'a Smitha Pattona, 737 m of pedestrian way, tagged `river, west` | `data/west-bank-paths.json`, row in `paths.md` |
-| SLASKO BRIDGE | Most Śląsko-Dąbrowski, 52.24926 21.02197, the bridge north of the science centre | `data/landmarks.json`, row in `landmarks.md`, drawn in `src/city.ts` as `bridge()` |
+| GRZYMALA-SIEDLECKIEGO | Bulwar Bohdana Grzymały-Siedleckiego, a riverside pedestrian way | 52.24022 |
+| KOPERNIK | Centrum Nauki Kopernik, the science centre | 52.24185 |
+| BULWAR PATTONA | Bulwar generała George'a Smitha Pattona | 52.24250 |
+| SKWER CUBRY | Skwer Kapitana Stanisława Skibniewskiego "Cubryny", the square named for the cyclist | 52.24273 |
+| OGROD BUW | Ogród BUW (Dolny), the lower garden of the university library | 52.24340 |
+| KLADKA ABAKANOWICZ | Kładka pieszo-rowerowa im. Magdaleny Abakanowicz, 452 m, opened 2024 | 52.24667 |
+| SLASKO BRIDGE | Most Śląsko-Dąbrowski, the bridge at the north of the reach | 52.24926 |
 
-The distances along the promenade that the stages are spaced by (`from` in `src/world.ts`) are picked so the four
-names sit in the order you actually meet them going north: the science centre first, then Cubra's square, then
-Patton's bulwar, then the bridge.
+The distances between them (`from` in `src/world.ts`) are the straight-line distances from the first place to
+each one, at the five centimetres to the pixel the page rides on. Straight lines cut the bends, so they are a
+little short of the promenade; the order and the rough spacing are the real ones. The river's centreline in
+`data/river-line.json` stops at 52.24888, so anything further north is placed by its coordinates alone.
 
 ## The things on the horizon
 
@@ -70,6 +77,7 @@ their true order; they are not at their true distances.
 ```sh
 research/fetch-osm.sh                  # every pull, into data/
 research/dump.py                       # data/*.json -> landmarks.tsv, landmarks.md, paths.md
+research/spots.py                     # data/*.json -> every named place on the west bank, south to north
 research/map.py                        # data/*.json -> the renders in img/
 research/sprite.py src/bird.ts /tmp/bird.png 12   # the pelican, drawn on its own
 research/shots.sh                      # twelve screenshots of the running page

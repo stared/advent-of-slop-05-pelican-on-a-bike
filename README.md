@@ -27,10 +27,12 @@ claim rests on.
 | three routed lines along the promenade, on foot and by bike | `research/data/route-*.json`, Valhalla |
 | eight map renders, to settle the bank by eye | `research/img/*.png`, from `research/map.py` |
 
-The four names on the start menu are real places on the left bank: Centrum Nauki Kopernik, Skwer Kapitana
-Stanisława Skibniewskiego "Cubryny", Bulwar generała George'a Smitha Pattona, and most Śląsko-Dąbrowski.
-On the horizon, looking west, are the old town, the Royal Castle and the Palace of Culture and Science, in
-that order of height.
+The seven names on the start menu are real places on the left bank, south to north along the promenade:
+Bulwar Bohdana Grzymały-Siedleckiego, Centrum Nauki Kopernik, Bulwar generała George'a Smitha Pattona, Skwer
+Kapitana Stanisława Skibniewskiego "Cubryny", Ogród BUW, the footbridge of Magdalena Abakanowicz, and most
+Śląsko-Dąbrowski. `research/spots.py` lists every named thing on that bank with its coordinates and how far
+along the river it lies, which is where the order and the spacing come from. On the horizon, looking west, are
+the old town, the Royal Castle and the Palace of Culture and Science, in that order of height.
 
 What is *not* real: the pelican, the bicycle, the cones, the bins, the pigeons, the puddles, the potholes, the
 kick-scooters and the boats. The scale is a licence too — one pixel of picture is five centimetres of
@@ -68,6 +70,7 @@ pnpm dev                              # http://localhost:5173/
 pnpm build                            # typecheck and build to dist/
 research/fetch-osm.sh                 # every pull, into research/data/
 research/dump.py                      # data/*.json -> landmarks.md, paths.md
+research/spots.py                    # data/*.json -> the named places on the west bank, south to north
 research/map.py                       # data/*.json -> the renders in research/img/
 research/sprite.py src/bird.ts /tmp/bird.png 12   # the pelican, on its own
 research/shots.sh                     # twelve screenshots of the running page

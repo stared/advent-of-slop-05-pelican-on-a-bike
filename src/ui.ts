@@ -2,7 +2,7 @@
 // menu before the ride, and the card after it. No DOM text anywhere in the game.
 
 import { H, W, rect, sprite } from './pixels';
-import { drawText, drawTextCentred, drawTextShadowed, textWidth } from './font';
+import { drawTextCentred, drawTextShadowed, textWidth } from './font';
 
 const PANEL = 'rgba(10, 16, 24, 0.86)';
 const EDGE = '#8fb6c9';
@@ -59,26 +59,31 @@ export const drawHud = (ctx: CanvasRenderingContext2D, km: number) => {
   drawTextShadowed(ctx, `${km.toFixed(2)} KM`, 5, 4, INK);
 };
 
-// The speed, as a row of pixels and a number, tucked under the odometer in the corner where the sky is clean.
-// Left and right arrows move it. It used to sit down by the water and the river's boats kept sailing through it.
+// The speed as a number under the odometer, and nothing else: a bar beside the number it counts is the same
+// information twice, and the left and right arrows are said on the menu instead of shouted at every frame.
 export const drawSpeed = (ctx: CanvasRenderingContext2D, kmh: number) => {
   drawTextShadowed(ctx, `${kmh.toFixed(1)} KM/H`, 5, 14, INK);
-  const steps = 12;
-  const filled = Math.round(((Math.min(SPEED_MAX, Math.max(SPEED_MIN, kmh)) - SPEED_MIN) / (SPEED_MAX - SPEED_MIN)) * steps);
-  rect(ctx, 5, 23, steps * 4 + 2, 5, 'rgba(10, 16, 24, 0.5)');
-  for (let i = 0; i < steps; i++) {
-    if (i >= filled) continue;
-    rect(ctx, 6 + i * 4, 24, 3, 3, i < steps * 0.7 ? EDGE : LIT);
-  }
 };
 
-// The controls, in the corner over the water. It needs a backing of its own: the river's boats sail straight
-// through that corner and white letters on a white hull are nothing at all.
-export const drawHint = (ctx: CanvasRenderingContext2D, text: string) => {
-  const wide = textWidth(text);
-  const x = W - wide - 5;
-  rect(ctx, x - 3, H - 14, wide + 6, 11, 'rgba(8, 14, 22, 0.4)');
-  drawText(ctx, text, x, H - 11, DIM);
+// The purse, under the hearts: what has been picked up. A hundred coins buy a feather back, which the menu
+// says once; a bar creeping along next to the count would be the same news a second time.
+export const drawCoins = (ctx: CanvasRenderingContext2D, coins: number) => {
+  drawTextShadowed(ctx, String(Math.min(coins, 100)).padStart(3, '0'), W - 23, 14, LIT);
+  const glyph = ['.ggg.', 'gwwgg', 'ggggg', 'ggggg', '.ggg.'];
+  sprite(ctx, glyph, { g: '#d9a441', w: '#f6d894' }, W - 31, 14);
+};
+
+// The name of the place we are passing, in a shaded strip along the bottom of the picture over the water where
+// nothing else is drawn, and always in the same place so the eye is not chased across the sky. It fades in as
+// the sight comes round and out again as it goes by.
+export const drawSignpost = (ctx: CanvasRenderingContext2D, name: string, near: number) => {
+  const a = Math.min(1, near * 1.6);
+  const wide = textWidth(name) + 10;
+  const x = Math.round((W - wide) / 2);
+  const y = H - 15;
+  rect(ctx, x, y, wide, 13, `rgba(8, 14, 22, ${(0.62 * a).toFixed(3)})`);
+  rect(ctx, x, y, wide, 1, `rgba(143, 182, 201, ${(0.7 * a).toFixed(3)})`);
+  drawTextShadowed(ctx, name, x + 5, y + 3, `rgba(240, 246, 250, ${a.toFixed(3)})`, `rgba(6, 10, 16, ${a.toFixed(3)})`);
 };
 
 // --------------------------------------------------------------------------------------------- the panels
@@ -101,30 +106,50 @@ const panel = (ctx: CanvasRenderingContext2D, w: number, h: number) => {
 
 // --------------------------------------------------------------------------------------------- the menu
 
-// Where to start. Up and down choose, and the chosen one gets an arrow and a colour. As little of the
-// picture covered as will hold four names and one instruction.
-const MENU_W = 116;
-const menuTop = (n: number) => Math.round((H - (32 + n * 10)) / 2) - 8;
+// Where to start: a line of dots, one for each of the four places, the chosen one lit and ringed and the rest
+// dim. Only the chosen place is spelled out, above the dots, so the panel is a name and a row of dots instead
+// of four names and the picture behind them.
+const MENU_W = 146;
+const MENU_H = 44;
+const MENU_DOT = 9; // centre to centre, along the line
+const menuTop = () => Math.round((H - MENU_H) / 2) - 16; // high enough to leave the bird in front of it
+const menuDotsY = () => menuTop() + 25;
+const menuDotsLeft = (n: number) => Math.round((W - (n * MENU_DOT - (MENU_DOT - 5))) / 2);
 
-// Which row of the menu a tap landed on, or -1.
-export const menuRowAt = (y: number, n: number) => {
-  const i = Math.floor((y - (menuTop(n) + 5)) / 10);
+// Which dot a tap landed on, or -1. Tapping a dot chooses it; the arrows do the same thing.
+export const menuDotAt = (x: number, y: number, n: number) => {
+  const at = menuDotsY();
+  if (y < at - 5 || y > at + 6) return -1;
+  const i = Math.floor((x - menuDotsLeft(n)) / MENU_DOT);
   return i >= 0 && i < n ? i : -1;
 };
 
+// Whether a tap landed on the words that start the ride, so a phone can both choose and set off.
+export const menuGoAt = (y: number) => y >= menuTop() + MENU_H - 14 && y <= menuTop() + MENU_H - 4;
+
 export const drawMenu = (ctx: CanvasRenderingContext2D, places: readonly string[], chosen: number) => {
-  const w = MENU_W;
-  const h = 32 + places.length * 10;
-  const x = Math.round((W - w) / 2);
-  const y = menuTop(places.length);
-  framed(ctx, x, y, w, h);
-  places.forEach((place, i) => {
-    const at = y + 8 + i * 10;
-    const on = i === chosen;
-    drawText(ctx, on ? '>' : ' ', x + 13, at, on ? LIT : DIM);
-    drawText(ctx, place, x + 23, at, on ? LIT : DIM);
-  });
-  drawTextCentred(ctx, 'ENTER TO RIDE', W / 2, y + h - 13, INK);
+  const y = menuTop();
+  framed(ctx, Math.round((W - MENU_W) / 2), y, MENU_W, MENU_H);
+  drawTextCentred(ctx, places[chosen] ?? '', W / 2, y + 9, LIT);
+
+  const n = places.length;
+  const left = menuDotsLeft(n);
+  const at = menuDotsY();
+  for (let i = 0; i < n; i++) {
+    const cx = left + i * MENU_DOT + 2;
+    if (i !== chosen) {
+      rect(ctx, cx - 1, at - 1, 3, 3, DIM);
+      continue;
+    }
+    rect(ctx, cx - 3, at - 4, 7, 1, EDGE); // the ring round the chosen one
+    rect(ctx, cx - 3, at + 3, 7, 1, EDGE);
+    rect(ctx, cx - 4, at - 3, 1, 6, EDGE);
+    rect(ctx, cx + 3, at - 3, 1, 6, EDGE);
+    rect(ctx, cx - 2, at - 2, 5, 5, LIT);
+  }
+  drawTextCentred(ctx, 'ENTER TO RIDE', W / 2, y + MENU_H - 12, INK);
+  // The controls, said once here under the panel rather than in a slab over the water for the whole ride.
+  drawTextShadowed(ctx, '↑↓ LANE   ←→ SPEED', W / 2, y + MENU_H + 5, INK);
 };
 
 // --------------------------------------------------------------------------------------------- the card
@@ -142,11 +167,19 @@ const button = (ctx: CanvasRenderingContext2D, x: number, y: number, label: stri
   return { x: left, y, w, h };
 };
 
-export const drawEnd = (ctx: CanvasRenderingContext2D, km: number) => {
-  const { y } = panel(ctx, 124, 58);
-  drawTextCentred(ctx, 'OUT OF FEATHERS', W / 2, y + 8, INK);
-  drawTextCentred(ctx, `YOU RODE ${km.toFixed(2)} KM`, W / 2, y + 21, LIT);
-  return button(ctx, W / 2, y + 34, 'RIDE AGAIN');
+// The card at the end, and it has to answer the only question the player is left with: why did it end? So it
+// names the thing that took the last feather, counts the bumps, and says what the coins were for.
+export const drawEnd = (
+  ctx: CanvasRenderingContext2D,
+  km: number,
+  info: { cause: string; bumps: number; coins: number },
+) => {
+  const { y } = panel(ctx, 208, 76);
+  drawTextCentred(ctx, 'OUT OF FEATHERS', W / 2, y + 7, INK);
+  drawTextCentred(ctx, info.cause, W / 2, y + 20, LIT);
+  drawTextCentred(ctx, `${info.bumps} BUMPS OVER ${km.toFixed(2)} KM`, W / 2, y + 33, INK);
+  drawTextCentred(ctx, `${info.coins} COINS COLLECTED`, W / 2, y + 45, DIM);
+  return button(ctx, W / 2, y + 57, 'RIDE AGAIN');
 };
 
 export type Spot = { x: number; y: number; w: number; h: number };

@@ -6,7 +6,7 @@ import { rect, seeded, sprite } from './pixels';
 
 export const SPEED = 100; // pixels per second at the middle of the lever, which is 18 km/h: see M_PER_PX in main.ts
 
-export type Kind = 'cone' | 'puddle' | 'pigeon' | 'bin' | 'hole' | 'scooter';
+export type Kind = 'cone' | 'puddle' | 'pigeon' | 'bin' | 'hole' | 'scooter' | 'coin';
 
 export type Thing = {
   kind: Kind;
@@ -21,14 +21,36 @@ export type Stage = {
   things: Kind[];
 };
 
-// The start menu, and the shape of the ride later on. Each is a real place on the left bank: the science
-// centre, the little square named for the cyclist Cubra, the bulwar named for Patton, and the bridge north.
+// The start menu, and the shape of the ride later on. Seven of them, all of them real places on the left bank
+// with the coordinates in research/data/landmarks.json and research/data/west-bank-paths.json behind them,
+// listed by `uv run research/spots.py`, which sorts everything on that bank from south to north.
+//
+// `from` is where each one begins along the promenade, in world pixels: the straight-line distance from the
+// first place to this one, at the 5 cm to the pixel the page rides on (M_PER_PX in main.ts). Straight lines cut
+// the bends of the bank, so these are a little short of the promenade itself; the order and the rough spacing
+// are the real ones, and the odometer starts at zero wherever you choose to begin.
+//
+// The further north you start, the more the path has to ride around.
 export const STAGES: Stage[] = [
-  { name: 'KOPERNIK', from: 0, things: ['cone', 'puddle', 'pigeon', 'hole'] },
-  { name: 'CUBRA SQUARE', from: 540, things: ['cone', 'puddle', 'pigeon', 'hole'] },
-  { name: 'PATTON BULWAR', from: 1120, things: ['cone', 'puddle', 'pigeon', 'bin', 'hole'] },
-  { name: 'SLASKO BRIDGE', from: 1740, things: ['cone', 'puddle', 'pigeon', 'bin', 'hole', 'scooter'] },
+  { name: 'GRZYMALA-SIEDLECKIEGO', from: 0, things: ['cone', 'puddle', 'pigeon'] }, // 52.24022 21.03274, the bulwar just south of the science centre
+  { name: 'KOPERNIK', from: 6664, things: ['cone', 'puddle', 'pigeon', 'hole'] }, // 52.24185 21.02864, Centrum Nauki Kopernik
+  { name: 'BULWAR PATTONA', from: 8221, things: ['cone', 'puddle', 'pigeon', 'hole', 'bin'] }, // 52.24250 21.02906
+  { name: 'SKWER CUBRY', from: 10754, things: ['cone', 'puddle', 'pigeon', 'bin', 'hole'] }, // 52.24273 21.02724, the square named for the cyclist Cubra
+  { name: 'OGROD BUW', from: 15210, things: ['puddle', 'pigeon', 'bin', 'hole', 'scooter'] }, // 52.24340 21.02416, the lower garden of the university library
+  { name: 'KLADKA ABAKANOWICZ', from: 22893, things: ['cone', 'puddle', 'pigeon', 'bin', 'hole', 'scooter'] }, // 52.24667 21.02596, the footbridge of 2024
+  { name: 'SLASKO BRIDGE', from: 30819, things: ['cone', 'puddle', 'pigeon', 'bin', 'hole', 'scooter'] }, // 52.24926 21.02197, Most Śląsko-Dąbrowski
 ];
+
+// What to call each thing on the end card, so the player knows what took the last feather.
+export const KIND_WORD: Record<Kind, string> = {
+  cone: 'A CONE',
+  puddle: 'A PUDDLE',
+  pigeon: 'A PIGEON',
+  bin: 'A LITTER BIN',
+  hole: 'A POTHOLE',
+  scooter: 'A SCOOTER',
+  coin: '',
+};
 
 const SHADOW = 'rgba(20, 30, 40, 0.22)';
 
@@ -52,7 +74,15 @@ const PIGEON = [
 ];
 const DOVE = { g: '#9aa4ad', o: '#6d7681', e: '#22262b', r: '#c9713f' };
 
-const INKS: Record<Kind, Record<string, string>> = { cone: CAGE, pigeon: DOVE, puddle: {}, bin: {}, hole: {}, scooter: {} };
+const INKS: Record<Kind, Record<string, string>> = {
+  cone: CAGE,
+  pigeon: DOVE,
+  puddle: {},
+  bin: {},
+  hole: {},
+  scooter: {},
+  coin: {},
+};
 void INKS;
 
 // A municipal litter bin: a tapered can, a lid that overhangs it, a slot in the lid, and the light coming off
@@ -91,6 +121,22 @@ const hole = (ctx: CanvasRenderingContext2D, x: number, y: number, s: number) =>
   rect(ctx, x + 2 * s, y - 1 * s, 4 * s, 1 * s, '#8fc7e2'); // a little rainwater lying in it
 };
 
+// A coin, turning: its width is the cosine of where it is along the path, so the nearer it comes the more it
+// seems to spin, and the glint runs round its face. Gold against grey paving is the whole point; nothing here
+// needs explaining twice.
+const coin = (ctx: CanvasRenderingContext2D, x: number, y: number, s: number, phase: number) => {
+  const wide = Math.max(1, Math.round(Math.abs(Math.cos(phase)) * 6 * s));
+  const left = Math.round(x + 3 * s - wide / 2);
+  const top = Math.round(y - 10 * s);
+  const h = Math.round(6 * s);
+  const edge = wide >= 4 * s ? Math.max(1, Math.round(s)) : 0; // the corners come off, so it is a coin and not a brick
+  rect(ctx, left + edge, top, wide - edge * 2, h, '#d9a441');
+  rect(ctx, left, top + edge, wide, h - edge * 2, '#d9a441');
+  rect(ctx, left + edge, top, wide - edge * 2, Math.max(1, Math.round(s)), '#f6d894'); // the light on its rim
+  rect(ctx, left + edge, top + h - Math.max(1, Math.round(s)), wide - edge * 2, Math.max(1, Math.round(s)), '#8f6a2a'); // and the shade under it
+  if (wide >= 5 * s) rect(ctx, left + Math.round(s), top + 2 * Math.round(s), Math.max(1, Math.round(s)), 2 * Math.round(s), '#f6d894'); // the glint
+};
+
 export const drawThing = (ctx: CanvasRenderingContext2D, thing: Thing, x: number) => {
   const lane = thing.lane;
   const s = depth(LANES[lane] ?? 155); // the nearer the lane, the bigger the thing
@@ -101,6 +147,9 @@ export const drawThing = (ctx: CanvasRenderingContext2D, thing: Thing, x: number
   } else if (thing.kind === 'pigeon') {
     rect(ctx, x - 2 * s, y - 1, 10 * s, 2, SHADOW);
     sprite(ctx, PIGEON, INKS.pigeon, x, y - 6 * s);
+  } else if (thing.kind === 'coin') {
+    if (thing.bumped) return; // taken: gone from the path, not merely counted
+    coin(ctx, x, y, s, thing.x * 0.12);
   } else if (thing.kind === 'puddle') puddle(ctx, x, y, s);
   else if (thing.kind === 'hole') hole(ctx, x, y, s);
   else if (thing.kind === 'bin') {
@@ -149,6 +198,13 @@ export class Track {
       if (this.roll() < 0.22) {
         const other = (lane + 1 + Math.floor(this.roll() * (LANES.length - 1))) % LANES.length;
         this.things.push({ kind: stage.things[Math.floor(this.roll() * stage.things.length)] ?? 'cone', lane: other, x: this.next + 6, bumped: false });
+      }
+      // A trail of coins now and then, in a lane of its own, laid out past the thing just spawned so the trail
+      // is a reward for weaving rather than a tax on it.
+      if (this.roll() < 0.55) {
+        const lane = Math.floor(this.roll() * LANES.length);
+        const count = 5 + Math.floor(this.roll() * 4);
+        for (let i = 0; i < count; i++) this.things.push({ kind: 'coin', lane, x: this.next + 40 + i * 15, bumped: false });
       }
       // A breath between things: two to four seconds of clear path at an unhurried pace, so the ride stays
       // a ride and not a test of reflexes.

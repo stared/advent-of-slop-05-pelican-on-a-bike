@@ -155,6 +155,172 @@ export const drawMiddle = (ctx: CanvasRenderingContext2D, scroll: number) => {
   });
 };
 
+// ----------------------------------------------------------------------------- the named places
+
+// The west bank is not one sight and then a wall of flats. Going north the promenade passes, in this order and
+// in no other: Markiewicz's viaduct, the caricature museum, Sigismund's column, the royal castle with its clock
+// tower, the house with the pelican painted over the door, the archcathedral of St John, the old market, the
+// mermaid, and the Barbican. Each one is a row of research/data/landmarks.json — the coordinates in the
+// comments under each silhouette are that row's — and the order is their latitude from south to north, which is
+// the order the bank gives them up: 52.24224, 52.24498, 52.24725, 52.24757, 52.24774, 52.24783, 52.24888,
+// 52.24924, 52.24979, 52.25059. Diacritics are left out because the bitmap font in src/font.ts has no Ś and no
+// Ó, only A to Z. The name of whichever one is passing is returned from drawLandmarks, and src/ui.ts writes it
+// in the sky: a silhouette with no name is decoration, and this stretch of the river is the point of the page.
+type Landmark = { name: string; draw: (c: CanvasRenderingContext2D, x: number) => void };
+
+// Wiadukt Markiewicza, 52.24224 21.01939: the railway viaduct that comes down to the river just north of
+// Centrum Nauki Kopernik, six arches of it against the sky.
+const viaduct = (c: CanvasRenderingContext2D, x: number) => {
+  const deck = MID_GROUND - 15;
+  const ink = mix(MID_DARK, HAZE, 0.15);
+  rect(c, x, deck, 62, 3, ink);
+  rect(c, x, deck, 62, 1, mix(ink, '#ffffff', 0.25)); // the parapet, catching the light
+  for (let i = 0; i < 62; i += 16) {
+    rect(c, x + i, deck + 3, 6, MID_GROUND - deck - 3, mix(ink, HAZE, 0.2)); // the pier
+    rect(c, x + i + 6, deck + 3, 10, 2, mix(ink, HAZE, 0.35)); // and the arch springing out of it
+  }
+};
+
+// Muzeum Karykatury, 52.24498 21.01316: a low museum with a pediment, in the square by the castle gate.
+const gallery = (c: CanvasRenderingContext2D, x: number) => {
+  rect(c, x, MID_GROUND - 12, 26, 12, mix(STONE, HAZE, 0.25));
+  rect(c, x - 1, MID_GROUND - 14, 28, 2, mix(ROOF, HAZE, 0.35));
+  rect(c, x + 8, MID_GROUND - 18, 10, 4, mix(STONE, HAZE, 0.2)); // the pediment on the roof
+  for (let i = 0; i < 3; i++) rect(c, x + 4 + i * 8, MID_GROUND - 9, 3, 5, mix(MID_DARK, '#3c4650', 0.4));
+};
+
+const church = (c: CanvasRenderingContext2D, x: number) => {
+  rect(c, x, MID_GROUND - 12, 18, 12, mix(STONE, HAZE, 0.3));
+  rect(c, x + 12, MID_GROUND - 20, 7, 20, mix(STONE, HAZE, 0.2)); // the tower, at the east end
+  rect(c, x + 13, MID_GROUND - 24, 5, 4, mix(STONE, HAZE, 0.1));
+  rect(c, x + 14, MID_GROUND - 27, 3, 3, mix(MID_DARK, '#3f4b57', 0.3)); // and its spire
+  rect(c, x + 3, MID_GROUND - 8, 3, 5, mix(MID_DARK, '#3c4650', 0.4));
+};
+
+const column = (c: CanvasRenderingContext2D, x: number) => {
+  rect(c, x - 4, MID_GROUND - 5, 14, 5, mix(STONE, HAZE, 0.3)); // the pedestal
+  rect(c, x + 1, MID_GROUND - 22, 3, 17, mix(STONE, HAZE, 0.15)); // the shaft
+  rect(c, x, MID_GROUND - 25, 5, 3, mix(STONE, HAZE, 0.05)); // the figure Sigismund rides on top
+  rect(c, x + 2, MID_GROUND - 27, 1, 2, mix(STONE, HAZE, 0.05));
+};
+
+const clockTower = (c: CanvasRenderingContext2D, x: number) => {
+  rect(c, x, MID_GROUND - 24, 10, 24, mix(BRICK, HAZE, 0.3));
+  rect(c, x - 1, MID_GROUND - 26, 12, 2, mix(ROOF, HAZE, 0.3));
+  rect(c, x + 3, MID_GROUND - 21, 4, 4, GLASS_LIT); // the clock face, lit against the brick
+  rect(c, x + 4, MID_GROUND - 20, 2, 2, '#6b5a33');
+  rect(c, x + 2, MID_GROUND - 30, 6, 4, mix(ROOF, HAZE, 0.3)); // the spire over it
+  rect(c, x + 4, MID_GROUND - 33, 2, 3, mix(ROOF, HAZE, 0.3));
+};
+
+// The Kamienica Pod Pelikanem, 52.24782 21.01312: a gabled house with a pelican hanging over the door. It is
+// the only pelican in Warsaw's data that is not a mistake, and it gets a sign with one on.
+const pelicanHouse = (c: CanvasRenderingContext2D, x: number) => {
+  gable(c, x, MID_GROUND, 16, 13, mix(BRICK, HAZE, 0.25));
+  for (let row = MID_GROUND - 10; row < MID_GROUND - 2; row += 4) rect(c, x + 4, row, 8, 2, mix(MID_DARK, '#3c4650', 0.4));
+  rect(c, x + 16, MID_GROUND - 13, 1, 7, mix(TRUNK, HAZE, 0.2)); // the arm the sign hangs from
+  rect(c, x + 13, MID_GROUND - 12, 8, 7, mix(TRUNK, HAZE, 0.5)); // the board, in a frame dark enough to read
+  rect(c, x + 14, MID_GROUND - 11, 6, 5, '#e9eff1');
+  rect(c, x + 15, MID_GROUND - 10, 3, 2, '#22262b'); // a bird painted on it
+  rect(c, x + 17, MID_GROUND - 9, 3, 1, '#e8703a'); // beak first
+};
+
+// Stary Rynek, 52.24924 21.01221: the old market, a square ringed by gabled houses with the town hall tower
+// rising above them. From across the water it is a row of peaks and one tower over the row.
+const market = (c: CanvasRenderingContext2D, x: number) => {
+  gable(c, x, MID_GROUND, 13, 10, mix(BRICK, HAZE, 0.3));
+  gable(c, x + 14, MID_GROUND, 12, 12, mix(STONE, HAZE, 0.22));
+  gable(c, x + 27, MID_GROUND, 11, 9, mix(BRICK, HAZE, 0.35));
+  rect(c, x + 39, MID_GROUND - 18, 8, 18, mix(STONE, HAZE, 0.2)); // the town hall
+  rect(c, x + 38, MID_GROUND - 20, 10, 2, mix(ROOF, HAZE, 0.3));
+  rect(c, x + 41, MID_GROUND - 24, 4, 4, mix(ROOF, HAZE, 0.25));
+  for (let i = 0; i < 3; i++) rect(c, x + 3 + i * 13, MID_GROUND - 7, 3, 4, mix(MID_DARK, '#3c4650', 0.4));
+};
+
+const midCastle = (c: CanvasRenderingContext2D, x: number) => {
+  rect(c, x, MID_GROUND - 10, 40, 10, mix(STONE, HAZE, 0.2));
+  rect(c, x, MID_GROUND - 11, 40, 1, mix(ROOF, HAZE, 0.3));
+  rect(c, x + 14, MID_GROUND - 20, 10, 10, mix(STONE, HAZE, 0.1)); // the tower
+  rect(c, x + 13, MID_GROUND - 22, 12, 2, mix(ROOF, HAZE, 0.25));
+  rect(c, x + 17, MID_GROUND - 26, 4, 4, mix(ROOF, HAZE, 0.25));
+  for (let i = 3; i < 40; i += 6) rect(c, x + i, MID_GROUND - 7, 2, 3, mix(MID_DARK, '#3c4650', 0.45));
+};
+
+// The Syrenka, 52.24979 21.01217: bronze on a stone column at the foot of the old town, sword up and shield on
+// her arm. At ten pixels wide she is a shape, but it is the right shape, and Warsaw knows it.
+const mermaid = (c: CanvasRenderingContext2D, x: number) => {
+  const bronze = mix('#7a6a44', HAZE, 0.25);
+  rect(c, x - 2, MID_GROUND - 4, 12, 4, mix(STONE, HAZE, 0.3)); // the pedestal
+  rect(c, x + 2, MID_GROUND - 14, 4, 10, mix(STONE, HAZE, 0.2)); // the column
+  rect(c, x + 1, MID_GROUND - 16, 6, 2, mix(STONE, HAZE, 0.15)); // and its capital
+  rect(c, x + 2, MID_GROUND - 22, 4, 6, bronze); // the figure
+  rect(c, x + 3, MID_GROUND - 24, 2, 2, bronze); // her head
+  rect(c, x + 6, MID_GROUND - 26, 1, 5, bronze); // the sword, raised
+  rect(c, x, MID_GROUND - 20, 2, 4, bronze); // and the shield on the other arm
+};
+
+// The Barbican, 52.25059 21.01018: a gatehouse with two round towers and a semicircular curtain, the last
+// defence of the old town. Brick, with a dark arch through it.
+const barbican = (c: CanvasRenderingContext2D, x: number) => {
+  const brick = mix(BRICK, HAZE, 0.28);
+  rect(c, x, MID_GROUND - 9, 24, 9, brick); // the curtain wall
+  rect(c, x - 3, MID_GROUND - 12, 7, 12, brick); // the tower on the left
+  rect(c, x + 20, MID_GROUND - 12, 7, 12, brick); // and on the right
+  rect(c, x - 4, MID_GROUND - 14, 9, 2, mix(ROOF, HAZE, 0.3)); // conical caps, a pixel too small to cone
+  rect(c, x + 19, MID_GROUND - 14, 9, 2, mix(ROOF, HAZE, 0.3));
+  rect(c, x + 9, MID_GROUND - 6, 6, 6, mix(MID_DARK, '#3c4650', 0.5)); // the gate, open on the river side
+  rect(c, x + 10, MID_GROUND - 7, 4, 1, mix(MID_DARK, '#3c4650', 0.5));
+};
+
+const LANDMARKS: Landmark[] = [
+  { name: 'WIADUKT MARKIEWICZA', draw: viaduct }, // 52.24224
+  { name: 'MUSEUM KARYKATURY', draw: gallery }, // 52.24498
+  { name: 'KOLUMNA ZYGMUNTA', draw: column }, // 52.24725
+  { name: 'ZAMEK KROLEWSKI', draw: midCastle }, // 52.24757
+  { name: 'WIEZA ZEGAROWA', draw: clockTower }, // 52.24774
+  { name: 'POD PELIKANEM', draw: pelicanHouse }, // 52.24783
+  { name: 'KATEDRA SW JANA', draw: church }, // 52.24888
+  { name: 'RYNEK STAREGO MIASTA', draw: market }, // 52.24924
+  { name: 'SYRENKA', draw: mermaid }, // 52.24979
+  { name: 'BARBAKAN', draw: barbican }, // 52.25059
+];
+
+// Where each landmark stands, in world pixels along the promenade, one lap of LAND_CYCLE apart. The lap is long
+// because a sight every few seconds would be a fairground, not a city, but ten of them in it leaves one every
+// hundred pixels of the picture, which is about the width of a good view.
+const LAND_CYCLE = 5400;
+const LAND_STEP = LAND_CYCLE / LANDMARKS.length;
+
+// Centrum Nauki Kopernik stands on our own bank and is drawn in front of the far city, and it is a hundred and
+// forty pixels of glass. A silhouette behind it is a roof peeking over a roofline, so it does not get a name:
+// the words would be pointing at nothing. This is the same placement drawView uses, worked out without drawing.
+const behindTheGlassFront = (centre: number, scroll: number) => {
+  const shift = (((scroll * 0.28) % NEAR) + NEAR) % NEAR;
+  for (let x = -shift; x < W; x += NEAR) {
+    if (centre >= x + 16 && centre <= x + 154) return true; // the low wing towards the water, then the front
+  }
+  return false;
+};
+
+// The silhouettes, and the name of the one that is passing in front of us, where it is on the picture and how
+// close to the middle it is, so src/ui.ts can put the words over the sight they belong to instead of over
+// whatever happens to be in the middle of the sky.
+export const drawLandmarks = (ctx: CanvasRenderingContext2D, scroll: number): { name: string; near: number } | null => {
+  let passing: { name: string; near: number } | null = null;
+  LANDMARKS.forEach((landmark, i) => {
+    const world = i * LAND_STEP;
+    const lap = Math.round((scroll - world) / LAND_CYCLE);
+    const x = Math.round((world + lap * LAND_CYCLE - scroll) * 0.18);
+    if (x < -90 || x > W + 90) return;
+    landmark.draw(ctx, x);
+    const near = 1 - Math.min(1, Math.abs(x + 18 - W / 2) / (W * 0.45));
+    if (near > 0.2 && !behindTheGlassFront(x + 18, scroll) && (passing === null || near > passing.near)) {
+      passing = { name: landmark.name, near };
+    }
+  });
+  return passing;
+};
+
 // ------------------------------------------------------------------------------------------------ our own bank
 
 const NEAR = 760; // one pass of the bank we are riding along
