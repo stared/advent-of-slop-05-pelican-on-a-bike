@@ -1,5 +1,5 @@
-// Everything behind and around the road: the summer sky, the right (eastern) bank of Warsaw across the water,
-// the river itself, Kopernik and the railing of the left bank we are riding on, and the reeds in front.
+// Everything behind and around the road: the summer sky, the right (eastern) bank of Warsaw seen across the
+// water from the left bank we are riding on, Kopernik on our own side, the river, the promenade, the reeds.
 //
 // Each layer slides at its own speed, which is what makes a flat picture look like it has depth.
 
@@ -243,14 +243,6 @@ export const drawPath = (ctx: CanvasRenderingContext2D, scroll: number) => {
     const x = ((dot.x - scroll) % 640 + 640) % 640 - 320;
     if (x < -2 || x > W) continue;
     rect(ctx, x, dot.y, dot.wide, 1, dot.wide === 2 ? TARMAC_DARK : '#787c83');
-  }
-
-  // Faint dashes down the middle of each gap, so there is something to move past when a lane is chosen.
-  for (const y of [147, 163]) {
-    for (let i = 0; i < 21; i++) {
-      const x = (((i * 16 - scroll) % 320) + 320) % 320 - 16;
-      rect(ctx, x, y, 9, 1, TARMAC_DARK);
-    }
   }
 };
 
