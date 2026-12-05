@@ -1,0 +1,147 @@
+// What is on the path, and where. The path is generated as you ride, so the same code will carry the whole
+// route later: a stage is just a stretch of the world with a name and its own mix of things to ride around.
+
+import { LANES } from './scenery';
+import { rect, seeded, sprite } from './pixels';
+
+export const SPEED = 58; // pixels per second, the same for the bird, the path and everything on it
+export const RUN_SECONDS = 30;
+
+export type Kind = 'cone' | 'puddle' | 'pigeon' | 'bin' | 'hole' | 'scooter';
+
+export type Thing = {
+  kind: Kind;
+  lane: number;
+  x: number; // distance along the path, in world pixels
+  bumped: boolean;
+};
+
+export type Stage = {
+  name: string;
+  from: number; // where it starts, in world pixels
+  things: Kind[];
+};
+
+// Right now there is one stage: the left-bank promenade below the Science and Art Centre. The rest of the
+// ride — the canal, the bulwars, Młociny, the ferry — is what comes next.
+export const STAGES: Stage[] = [
+  { name: 'bulwary Śierskiego, below Kopernik', from: 0, things: ['cone', 'puddle', 'pigeon', 'hole'] },
+  { name: 'the whole rest of the Vistula', from: 100000, things: ['cone', 'puddle', 'pigeon', 'bin', 'hole', 'scooter'] },
+];
+
+const SHADOW = 'rgba(20, 30, 40, 0.22)';
+
+const CONE = [
+  '.kk.',
+  'kwwk',
+  'kkkk',
+  'kwwk',
+  'kkkk',
+  'KKKK',
+];
+const CAGE = { k: '#e8703a', K: '#b8501f', w: '#f2f2ee' };
+
+const PIGEON = [
+  '..gg..',
+  '.gggg.',
+  'ogggeo',
+  'ggggg.',
+  '.ggg..',
+  '..r.r.',
+];
+const DOVE = { g: '#9aa4ad', o: '#6d7681', e: '#22262b', r: '#c9713f' };
+
+const INKS: Record<Kind, Record<string, string>> = { cone: CAGE, pigeon: DOVE, puddle: {}, bin: {}, hole: {}, scooter: {} };
+void INKS;
+
+const bin = (ctx: CanvasRenderingContext2D, x: number, y: number, s: number) => {
+  rect(ctx, x, y - 11 * s, 9 * s, 11 * s, '#4c6b52');
+  rect(ctx, x - 1 * s, y - 13 * s, 11 * s, 2 * s, '#3d5744');
+  for (let i = 1; i < 4; i++) rect(ctx, x + i * 2 * s, y - 9 * s, s, 7 * s, '#3a5340');
+};
+
+const scooter = (ctx: CanvasRenderingContext2D, x: number, y: number, s: number) => {
+  rect(ctx, x, y - 3 * s, 16 * s, 2 * s, '#3f454c');
+  rect(ctx, x + 14 * s, y - 14 * s, 2 * s, 12 * s, '#3f454c');
+  rect(ctx, x + 12 * s, y - 15 * s, 6 * s, 2 * s, '#c0392b');
+  rect(ctx, x + 1 * s, y - 1 * s, 3 * s, 3 * s, '#2c2f36');
+  rect(ctx, x + 13 * s, y - 1 * s, 3 * s, 3 * s, '#2c2f36');
+};
+
+const puddle = (ctx: CanvasRenderingContext2D, x: number, y: number, s: number) => {
+  const w = 16 * s;
+  rect(ctx, x + 2 * s, y - 2 * s, w - 4 * s, 4 * s, '#4a86ad');
+  rect(ctx, x, y - 1 * s, w, 2 * s, '#4a86ad');
+  rect(ctx, x + 4 * s, y - 1 * s, 5 * s, 1 * s, '#8fc7e2');
+};
+
+const hole = (ctx: CanvasRenderingContext2D, x: number, y: number, s: number) => {
+  rect(ctx, x + 2 * s, y - 2 * s, 10 * s, 4 * s, '#3a3d42');
+  rect(ctx, x, y - 1 * s, 14 * s, 2 * s, '#33363b');
+  rect(ctx, x + 3 * s, y - 2 * s, 8 * s, 1 * s, '#5a5e64');
+};
+
+export const drawThing = (ctx: CanvasRenderingContext2D, thing: Thing, x: number) => {
+  const lane = thing.lane;
+  const s = 1 + lane * 0.12; // the nearer the lane, the bigger the thing
+  const y = LANES[lane] ?? 155;
+  if (thing.kind === 'cone') {
+    rect(ctx, x - 4 * s, y - 1, 12 * s, 2, SHADOW);
+    sprite(ctx, CONE, INKS.cone, x, y - 6 * s);
+  } else if (thing.kind === 'pigeon') {
+    rect(ctx, x - 2 * s, y - 1, 10 * s, 2, SHADOW);
+    sprite(ctx, PIGEON, INKS.pigeon, x, y - 6 * s);
+  } else if (thing.kind === 'puddle') puddle(ctx, x, y, s);
+  else if (thing.kind === 'hole') hole(ctx, x, y, s);
+  else if (thing.kind === 'bin') {
+    rect(ctx, x - 2 * s, y - 1, 13 * s, 2, SHADOW);
+    bin(ctx, x, y, s);
+  } else {
+    rect(ctx, x - 2 * s, y - 1, 20 * s, 2, SHADOW);
+    scooter(ctx, x, y, s);
+  }
+};
+
+// Things are handed out as the path unrolls, never less than a breath apart, and never blocking every lane
+// at once: there is always somewhere to be.
+export class Track {
+  readonly things: Thing[] = [];
+  private seed: number;
+  private roll!: () => number;
+  private next!: number;
+  // Both are given a value by reset(), which the constructor calls.
+
+  constructor(seed = 20261205) {
+    this.seed = seed;
+    this.reset();
+  }
+
+  // The same promenade every time, for as many rides as anyone wants.
+  reset() {
+    this.roll = seeded(this.seed);
+    this.next = 260;
+    this.things.length = 0;
+  }
+
+  stageAt(distance: number): Stage {
+    let found = STAGES[0];
+    if (found === undefined) throw new Error('No stage covers the start of the ride');
+    for (const stage of STAGES) if (distance >= stage.from) found = stage;
+    return found;
+  }
+
+  // Fill the world up to `until`, and throw away what has gone by behind.
+  update(until: number) {
+    while (this.next < until) {
+      const stage = this.stageAt(this.next);
+      const lane = Math.floor(this.roll() * LANES.length);
+      this.things.push({ kind: stage.things[Math.floor(this.roll() * stage.things.length)] ?? 'cone', lane, x: this.next, bumped: false });
+      if (this.roll() < 0.28) {
+        const other = (lane + 1 + Math.floor(this.roll() * (LANES.length - 1))) % LANES.length;
+        this.things.push({ kind: stage.things[Math.floor(this.roll() * stage.things.length)] ?? 'cone', lane: other, x: this.next + 6, bumped: false });
+      }
+      this.next += 92 + this.roll() * 70;
+    }
+    while (this.things.length > 0 && (this.things[0]?.x ?? 0) < until - 400) this.things.shift();
+  }
+}
