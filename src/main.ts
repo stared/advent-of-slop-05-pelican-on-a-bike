@@ -8,7 +8,7 @@ import { DAMP_TOP, LANES, PATH_TOP, drawBank, drawPath, drawReeds, drawSky, draw
 import { drawHorizon, drawLandmarks, drawMiddle, drawView } from './city';
 import { drawRider } from './rider';
 import { KIND_WORD, SPEED, STAGES, Track, drawThing } from './world';
-import { SPEED_MAX, SPEED_MIN, drawCoins, drawEnd, drawHearts, drawHud, drawKeys, drawMenu, drawSignpost, drawSpeed, menuDotAt, menuGoAt, spotAt } from './ui';
+import { SPEED_MAX, SPEED_MIN, drawCoins, drawEnd, drawHearts, drawHud, drawKeys, drawMenu, drawSignpost, drawSpeed, keyAt, menuDotAt, menuGoAt, spotAt } from './ui';
 import type { Spot } from './ui';
 
 const RIDER_X = 84;
@@ -29,6 +29,8 @@ css.textContent = `
   body { display: grid; place-items: center; }
   #app { position: relative; }
   canvas { display: block; image-rendering: pixelated; touch-action: none; }
+  #turn { display: none; position: absolute; top: 100%; left: 0; right: 0; margin-top: 12px; text-align: center; color: #77848f; font: 12px/1.4 system-ui, sans-serif; }
+  @media (orientation: portrait) and (pointer: coarse) { #turn { display: block; } }
 `;
 document.head.append(css);
 
@@ -39,8 +41,20 @@ const ctx = canvas.getContext('2d');
 if (ctx === null) throw new Error('The canvas would not start');
 app.append(canvas);
 
+// The ride is wide and a phone held upright is tall, so upright it can only ever be a strip however the
+// picture is scaled. This asks for the phone to be turned; the media query above shows it on touch screens
+// held upright and nowhere else. It is page chrome, like the badge, and not part of the picture.
+const turn = document.createElement('div');
+turn.id = 'turn';
+turn.textContent = 'Turn your phone sideways for the full picture';
+app.append(turn);
+
+// Fill the window rather than snap to whole multiples of the little picture. A whole-number scale is crisp,
+// but on a phone it lands on 1x or 2x and the ride becomes a stamp in the middle of the screen; a fractional
+// scale costs a hair of evenness between pixels, which `image-rendering: pixelated` keeps barely visible, and
+// buys a picture that actually fills the phone.
 const fit = () => {
-  const scale = Math.max(1, Math.min(Math.floor(window.innerWidth / W), Math.floor(window.innerHeight / H)));
+  const scale = Math.min(window.innerWidth / W, window.innerHeight / H);
   canvas.style.width = `${W * scale}px`;
   canvas.style.height = `${H * scale}px`;
 };
@@ -78,6 +92,10 @@ const ride = {
   bumps: 0,
   cause: '',
 };
+
+// For the checks in research/touch-check.mjs, the way &t and &free are for the screenshots: ?hook puts the
+// ride on window so a test can say what a tap did to it, rather than guessing from pixels.
+if (params.has('hook')) Object.assign(window, { ride });
 
 // Words that float up off the picture when something happens: a coin taken, a bump felt, a feather bought.
 // They are the difference between "the run ended" and "the run ended because of that pothole".
@@ -212,25 +230,47 @@ const at = (event: PointerEvent) => {
   return { x: ((event.clientX - box.left) / box.width) * W, y: ((event.clientY - box.top) / box.height) * H };
 };
 
+// With a finger the outer fifth of the picture on each side is speed as well: a tap on the left slows the
+// ride and a tap on the right speeds it up, wide enough for a thumb to hit without aiming at the little
+// arrows in the corner. The arrows do what they say for every pointer, though, so the corner is the legend
+// and the edges are how a finger actually uses it.
+const SPEED_EDGE = Math.round(W * 0.2);
+
 let held = false;
 let endSpot: Spot | null = null;
 canvas.addEventListener('pointerdown', (event) => {
   const spot = at(event);
+  const key = keyAt(spot.x, spot.y);
   if (ride.phase === 'menu') {
-    const dot = menuDotAt(spot.x, spot.y, STAGES.length);
-    if (dot >= 0) ride.chosen = dot;
-    else if (menuGoAt(spot.y)) start();
+    if (key === 'up' || key === 'left') choose(-1);
+    else if (key === 'down' || key === 'right') choose(1);
+    else {
+      const dot = menuDotAt(spot.x, spot.y, STAGES.length);
+      if (dot >= 0) ride.chosen = dot;
+      else if (menuGoAt(spot.y)) start();
+    }
     return;
   }
   if (ride.phase === 'over') {
     if (spotAt(endSpot, spot.x, spot.y)) start();
     return;
   }
-  held = true;
-  if (spot.y < (PATH_TOP + DAMP_TOP) / 2) steer(-1);
-  else steer(1);
+  if (key === 'up') steer(-1);
+  else if (key === 'down') steer(1);
+  else if (key === 'left') lever(-STEP_KMH);
+  else if (key === 'right') lever(STEP_KMH);
+  else if (event.pointerType === 'touch' && spot.x < SPEED_EDGE) lever(-STEP_KMH);
+  else if (event.pointerType === 'touch' && spot.x > W - SPEED_EDGE) lever(STEP_KMH);
+  else {
+    held = true;
+    if (spot.y < (PATH_TOP + DAMP_TOP) / 2) steer(-1);
+    else steer(1);
+  }
 });
 canvas.addEventListener('pointerup', () => {
+  held = false;
+});
+canvas.addEventListener('pointercancel', () => {
   held = false;
 });
 canvas.addEventListener('pointermove', (event) => {

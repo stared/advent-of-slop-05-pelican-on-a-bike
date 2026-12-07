@@ -3,9 +3,11 @@
 A pixel pelican rides a bicycle north along the western bank of the Vistula in Warsaw, past Centrum Nauki
 Kopernik, with the river on its right and the far bank across the water. Up and down change lane, left and
 right change speed, and any arrow picks the starting point on the menu; the odometer counts kilometres. Three
-hearts, and a bump costs one. A hundred coins buy a fourth.
+hearts, and a bump costs one. A hundred coins buy a fourth. On a touch screen the four arrows in the corner
+are tappable, and the outer fifth of the picture on each side slows or speeds the ride, so a finger can do
+everything a keyboard can.
 
-The picture is 240 by 135 pixels, drawn one pixel at a time on a canvas and blown up by a whole number, so
+The picture is 240 by 135 pixels, drawn one pixel at a time on a canvas and scaled up to fill the window, so
 every letter on the screen — the odometer, the hearts, the speed meter, the menu — is a bitmap glyph and not
 smooth DOM text.
 

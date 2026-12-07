@@ -153,7 +153,8 @@ export const drawMenu = (ctx: CanvasRenderingContext2D, places: readonly string[
 
 // The four arrows, in a row in the corner, always there and never labelled. Each is a four-row tapering head
 // and a short shaft, so the silhouette is a triangle on a stem and not a cross. Translucent grey, one pixel of
-// air between them, and nothing drawn behind: they are a hint, not a panel.
+// air between them, and nothing drawn behind. They are a hint and buttons both: a tap on one does what it
+// says (see keyAt), which is how a finger changes speed, because a finger has no arrow keys.
 const ARROW_UP = ['...#...', '..###..', '.#####.', '#######', '...#...', '...#...', '...#...'];
 const ARROW_DOWN = ['...#...', '...#...', '...#...', '#######', '.#####.', '..###..', '...#...'];
 const ARROW_LEFT = ['...#...', '..##...', '.###...', '#######', '.###...', '..##...', '...#...'];
@@ -162,11 +163,27 @@ const ARROW_INK: Record<string, string> = { '#': 'rgba(222, 231, 238, 0.62)' };
 const ARROW_W = 7;
 const ARROW_STEP = ARROW_W + 1;
 
+// Where the row stands, so a tap can be tested against the same squares the arrows are drawn on.
+const KEYS_LEFT = W - 5 - (3 * ARROW_STEP + ARROW_W);
+const KEYS_TOP = H - 10;
+
+export type Key = 'up' | 'down' | 'left' | 'right';
+const KEYS: readonly Key[] = ['up', 'down', 'left', 'right'];
+
+// Which arrow a tap landed on, or null. The box around each arrow is a pixel wider than the arrow on every
+// side, and a few pixels of air above and below, because a finger is not a mouse pointer and the row is small.
+export const keyAt = (x: number, y: number): Key | null => {
+  if (y < KEYS_TOP - 3 || y > KEYS_TOP + ARROW_W + 3) return null;
+  for (let i = 0; i < KEYS.length; i++) {
+    const left = KEYS_LEFT + i * ARROW_STEP - 1;
+    if (x >= left && x <= left + ARROW_W + 1) return KEYS[i] as Key;
+  }
+  return null;
+};
+
 export const drawKeys = (ctx: CanvasRenderingContext2D) => {
   const arrows = [ARROW_UP, ARROW_DOWN, ARROW_LEFT, ARROW_RIGHT];
-  const left = W - 5 - ((arrows.length - 1) * ARROW_STEP + ARROW_W);
-  const top = H - 10;
-  arrows.forEach((arrow, i) => sprite(ctx, arrow, ARROW_INK, left + i * ARROW_STEP, top));
+  arrows.forEach((arrow, i) => sprite(ctx, arrow, ARROW_INK, KEYS_LEFT + i * ARROW_STEP, KEYS_TOP));
 };
 
 // --------------------------------------------------------------------------------------------- the card
